@@ -72,11 +72,21 @@ const LANG_TEXT: Record<string, Lang> = { english: "en", eng: "en", hindi: "hi",
 
 const PINCODE = /(?<![0-9])[1-9][0-9]{5}(?![0-9])/;
 
+/** Trims whitespace, "." and "-" from both ends without `/^[\s.-]+|[\s.-]+$/g` (quadratic on long runs; CodeQL js/polynomial-redos). */
+function trimEdgePunct(s: string): string {
+  const edge = (c: string | undefined) => c === "." || c === "-" || (c !== undefined && /\s/.test(c));
+  let start = 0;
+  let end = s.length;
+  while (start < end && edge(s[start])) start++;
+  while (end > start && edge(s[end - 1])) end--;
+  return s.slice(start, end);
+}
+
 /** "Ludhiana 141003" -> { city: "Ludhiana", pincode: "141003" }; null when no pincode is present. */
 export function parseLocation(text: string): { city: string | null; pincode: string } | null {
   const m = PINCODE.exec(text);
   if (!m) return null;
-  const city = text.replace(m[0], " ").replace(/[^\p{L}\p{M}\s.-]/gu, " ").replace(/\s+/g, " ").replace(/^[\s.-]+|[\s.-]+$/g, "").slice(0, 60);
+  const city = trimEdgePunct(text.replace(m[0], " ").replace(/[^\p{L}\p{M}\s.-]/gu, " ").replace(/\s+/g, " ")).slice(0, 60);
   return { city: city.length >= 2 ? city : null, pincode: m[0] };
 }
 

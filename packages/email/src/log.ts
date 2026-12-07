@@ -1,6 +1,7 @@
 // EmailMessage delivery log for staff tools (the email module owns EmailMessage). Masked recipients only; bodies
 // are never stored, and addresses inside provider error text are masked too.
 import { prisma } from "@cnote/db";
+import { maskEmailsInText } from "./text";
 
 export interface EmailLogEntry {
   id: string;
@@ -19,9 +20,7 @@ export interface EmailLogEntry {
 export const EMAIL_STATUSES = ["queued", "sending", "sent", "failed", "suppressed"] as const;
 export type EmailStatus = (typeof EMAIL_STATUSES)[number];
 
-const EMAIL_IN_TEXT = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
-/** Masks every address inside free text ("user@x.in" → "u***@x.in"). */
-export const maskEmailsInText = (s: string): string => s.replace(EMAIL_IN_TEXT, "$1***$2");
+export { maskEmailsInText };
 
 /** Newest first, keyset-paged by (createdAt, id). */
 export async function listEmailLog(

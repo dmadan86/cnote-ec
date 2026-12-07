@@ -57,11 +57,18 @@ export function visitorHash(salt: string, ip: string | null | undefined, ua: str
   return createHash("sha256").update(`${salt}|${ip ?? ""}|${ua ?? ""}`).digest("hex").slice(0, 32);
 }
 
+/** Strips trailing "/" without a regex: `/\/+$/` is quadratic on long runs of "/" (CodeQL js/polynomial-redos). */
+function trimTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47 /* "/" */) end--;
+  return s.slice(0, end);
+}
+
 /** Normalise to a path only (no query/hash), collapse trailing slash, clip. */
 export function normalizePath(p: string): string {
   let path = p.split(/[?#]/)[0] || "/";
   if (!path.startsWith("/")) path = `/${path}`;
-  if (path.length > 1) path = path.replace(/\/+$/, "") || "/";
+  if (path.length > 1) path = trimTrailingSlashes(path) || "/";
   return path.slice(0, 120);
 }
 
