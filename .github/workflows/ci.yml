@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Nightly run on main so date-dependent rot and upstream image changes surface without waiting for the next PR
+  # (a hardcoded neededBy date broke the enquiry tests unnoticed for weeks). 21:30 UTC = 03:00 IST.
+  schedule:
+    - cron: "30 21 * * *"
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -163,6 +168,8 @@ jobs:
 
   # Only builds when a Docker-related file changed. No push, no registry login.
   changes:
+    # paths-filter needs a PR or push diff; the docker job only runs on PRs anyway.
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
