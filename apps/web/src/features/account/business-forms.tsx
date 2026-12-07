@@ -117,7 +117,10 @@ function AddressRow({ a }: { a: AddressView }) {
         {a.isDefault ? null : (
           <form action={setDefaultAddressAction}>
             <input type="hidden" name="id" value={a.id} />
-            <Button type="submit" variant="outline" size="sm" className="min-h-11" aria-label={t("makeDefaultAria", { label: a.label })}>{t("makeDefaultShort")}</Button>
+            <Button type="submit" variant="outline" size="sm" className="min-h-11">
+              {/* Name starts with the visible text (WCAG 2.5.3 Label in Name). */}
+              {t("makeDefaultShort")}<span className="sr-only">: {a.label}</span>
+            </Button>
           </form>
         )}
         <form action={deleteAddressAction}>

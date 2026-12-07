@@ -116,7 +116,7 @@ test.describe("buyer business profile", () => {
     await expect(office).toContainText("Maharashtra");
     await expect(office.getByText("Default", { exact: true })).toHaveCount(0);
 
-    await office.getByRole("button", { name: "Make Office the default address" }).click();
+    await office.getByRole("button", { name: "Make default: Office" }).click();
     await expect(office.getByText("Default", { exact: true })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: "Warehouse" }).getByText("Default", { exact: true })).toHaveCount(0);
     await expectNoBlockingViolations(page, info);
