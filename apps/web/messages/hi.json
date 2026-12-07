@@ -41,7 +41,7 @@
     "signOut": "साइन आउट",
     "deliverTo": "डिलीवरी",
     "india": "भारत",
-    "pincodeAria": "{pin} पर डिलीवरी, डिलीवरी पिनकोड बदलें",
+    "pincodeAria": "डिलीवरी {pin}, डिलीवरी पिनकोड बदलें",
     "pincodeLabel": "डिलीवरी पिनकोड",
     "pincodePlaceholder": "जैसे 400069",
     "pincodeInvalid": "सही 6 अंकों का पिनकोड डालें।",

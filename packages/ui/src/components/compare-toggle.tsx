@@ -65,7 +65,6 @@ export function CompareToggle({
         type="button"
         aria-pressed={on}
         aria-busy={pending}
-        aria-label={(on ? (labels?.remove ?? "Remove {title} from compare") : (labels?.add ?? "Add {title} to compare")).replace("{title}", title)}
         onClick={() => run()}
         className={cn(
           "inline-flex items-center justify-center gap-1.5 rounded-full border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
@@ -74,6 +73,8 @@ export function CompareToggle({
         )}
       >
         <Scale className="size-3.5" aria-hidden /> {on ? (labels?.inCompare ?? "In compare") : (labels?.compare ?? "Compare")}
+        {/* Accessible name starts with the visible text (WCAG 2.5.3 Label in Name); aria-pressed carries the state. */}
+        <span className="sr-only">: {title}</span>
       </button>
       <span role="status" className={cn("text-xs text-danger", msg ? "" : "sr-only")}>
         {msg ?? ""}

@@ -99,7 +99,7 @@ export function PincodePicker() {
         <span className="flex items-center gap-2">
           <MapPin className="size-4 text-brand-600" aria-hidden />
           <span className="flex flex-col text-[11px] leading-tight text-muted">
-            {t("deliverTo")}
+            {t("deliverTo")}{" "}
             <span className="text-sm font-semibold text-ink">{initial ?? t("india")}</span>
           </span>
         </span>
