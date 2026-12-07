@@ -50,13 +50,8 @@
     "@cnote/ui": "workspace:*",
     "@cnote/verticals": "workspace:*",
     "@cnote/wishlist": "workspace:*",
-<<<<<<< HEAD
-    "@sentry/nextjs": "^11.4.0",
-    "lucide-react": "^1.55.0",
-=======
     "@sentry/nextjs": "^11.6.0",
-    "lucide-react": "^1.49.0",
->>>>>>> origin/dependabot/npm_and_yarn/sentry-3af7afde1c
+    "lucide-react": "^1.55.0",
     "next": "16.3.8",
     "next-intl": "^4.14.9",
     "react": "19.3.0",

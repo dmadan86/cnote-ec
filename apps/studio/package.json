@@ -23,13 +23,8 @@
     "@cnote/security": "workspace:*",
     "@cnote/storefront": "workspace:*",
     "@cnote/ui": "workspace:*",
-<<<<<<< HEAD
-    "@sentry/nextjs": "^11.4.0",
-    "lucide-react": "^1.55.0",
-=======
     "@sentry/nextjs": "^11.6.0",
-    "lucide-react": "^1.49.0",
->>>>>>> origin/dependabot/npm_and_yarn/sentry-3af7afde1c
+    "lucide-react": "^1.55.0",
     "next": "16.3.8",
     "react": "19.3.0",
     "react-dom": "19.3.0",
