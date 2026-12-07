@@ -39,7 +39,7 @@ const VARS: EditorVariable[] = [
 ];
 
 type Save = { state: "idle" | "dirty" | "saving" | "saved" | "error" | "conflict"; at?: string; msg?: string };
-const serialize = (v: { headerHtml: string; footerHtml: string; theme: Theme }) => `HEADER\n${v.headerHtml}\n\nFOOTER\n${v.footerHtml}\n\nTHEME\n${JSON.stringify(v.theme, null, 1).replace(/,\n/g, ",\n")}`;
+const serialize = (v: { headerHtml: string; footerHtml: string; theme: Theme }) => `HEADER\n${v.headerHtml}\n\nFOOTER\n${v.footerHtml}\n\nTHEME\n${JSON.stringify(v.theme, null, 1)}`;
 
 function ColorField({ id, label, value, onChange, disabled }: { id: string; label: string; value: string; onChange: (v: string) => void; disabled: boolean }) {
   return (
