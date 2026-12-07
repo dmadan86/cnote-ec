@@ -51,7 +51,62 @@ export function richTextToPlain(rt: RichText): string {
   return rt.map((b) => (b.type === "p" ? flatten(b.children) : b.items.map(flatten).join("\n"))).join("\n\n");
 }
 
-const INLINE_RE = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
+type InlineToken = { end: number; text: string; bold?: true; italic?: true; href?: string };
+
+/**
+ * Single-pass scanner with the same leftmost-match semantics as
+ * /\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)\s]+)\)/g. The regex was quadratic on unclosed "[" / "*" runs
+ * (CodeQL js/polynomial-redos); here every "next delimiter" lookup is memoised, so the whole parse is linear.
+ */
+function* inlineTokens(src: string): Generator<InlineToken & { start: number }> {
+  const nextCache = new Map<string, number>();
+  const next = (ch: string, from: number): number => {
+    const hit = nextCache.get(ch);
+    if (hit !== undefined && hit >= from) return hit; // nothing of `ch` lies between `from` and the cached hit
+    const at = src.indexOf(ch, from);
+    const pos = at < 0 ? Infinity : at;
+    nextCache.set(ch, pos);
+    return pos;
+  };
+  // First ")" or whitespace at or after `from` (where a "[^)\s]+" URL must stop); memoised like `next`.
+  let stopHit = -1;
+  const nextStop = (from: number): number => {
+    if (stopHit >= from) return stopHit;
+    let j = from;
+    while (j < src.length && src[j] !== ")" && !/\s/.test(src[j]!)) j++;
+    stopHit = j;
+    return j;
+  };
+  const linkUrlEnd = (open: number): number => {
+    const j = nextStop(open + 1);
+    return j > open + 1 && src[j] === ")" ? j : -1;
+  };
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === "*") {
+      if (src[i + 1] === "*") {
+        const j = next("*", i + 2);
+        if (j !== Infinity && j > i + 2 && src[j + 1] === "*") {
+          yield { start: i, end: j + 2, text: src.slice(i + 2, j), bold: true };
+          i = j + 1;
+        }
+        continue; // "**" that is not bold cannot be italic at this position either ("[^*]+" cannot start with "*")
+      }
+      const j = next("*", i + 1);
+      if (j !== Infinity && j > i + 1) {
+        yield { start: i, end: j + 1, text: src.slice(i + 1, j), italic: true };
+        i = j;
+      }
+    } else if (c === "[") {
+      const k = next("]", i + 1);
+      if (k === Infinity || k === i + 1 || src[k + 1] !== "(") continue;
+      const close = linkUrlEnd(k + 1);
+      if (close < 0) continue;
+      yield { start: i, end: close + 1, text: src.slice(i + 1, k), href: src.slice(k + 2, close) };
+      i = close;
+    }
+  }
+}
 
 export function parseInline(src: string): Inline[] {
   const out: Inline[] = [];
@@ -59,16 +114,16 @@ export function parseInline(src: string): Inline[] {
   const push = (text: string, extra: Partial<Inline> = {}) => {
     if (text) out.push({ text, ...extra });
   };
-  for (const m of src.matchAll(INLINE_RE)) {
-    push(src.slice(last, m.index));
-    if (m[1] !== undefined) push(m[1], { bold: true });
-    else if (m[2] !== undefined) push(m[2], { italic: true });
-    else if (m[3] !== undefined && m[4] !== undefined) {
+  for (const t of inlineTokens(src)) {
+    push(src.slice(last, t.start));
+    if (t.bold) push(t.text, { bold: true });
+    else if (t.italic) push(t.text, { italic: true });
+    else if (t.href !== undefined) {
       // an unsafe URL degrades to plain text rather than a live link
-      if (isSafeHref(m[4])) push(m[3], { href: m[4] });
-      else push(m[3]);
+      if (isSafeHref(t.href)) push(t.text, { href: t.href });
+      else push(t.text);
     }
-    last = (m.index ?? 0) + m[0].length;
+    last = t.end;
   }
   push(src.slice(last));
   return out.length ? out : [{ text: src || " " }];

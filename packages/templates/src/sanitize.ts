@@ -12,11 +12,45 @@ const NAME = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*$/;
 // Logic-less means data only: never resolve Object.prototype members ({{constructor}}, {{__proto__}}, {{toString}}, ...).
 const PROTO_KEYS = new Set(Object.getOwnPropertyNames(Object.prototype));
 const isName = (n: string) => NAME.test(n) && !n.split(".").some((seg) => PROTO_KEYS.has(seg));
-const TAG = /\{\{\{([\s\S]*?)\}\}\}|\{\{([\s\S]*?)\}\}/g;
+/**
+ * Replaces every Mustache tag, with the same leftmost-match semantics as /\{\{\{([\s\S]*?)\}\}\}|\{\{([\s\S]*?)\}\}/g.
+ * That regex was quadratic on unclosed "{{" runs (CodeQL js/polynomial-redos); this scanner is linear because once a
+ * closing delimiter is known to be absent from some position on, it is never searched for again.
+ */
+function replaceMustacheTags(src: string, fn: (triple: string | undefined, dbl: string | undefined) => string): string {
+  let out = "";
+  let last = 0;
+  let from = 0;
+  let noTripleClose = false;
+  for (;;) {
+    const open = src.indexOf("{{", from);
+    if (open < 0) break;
+    let triple: string | undefined;
+    let dbl: string | undefined;
+    let end = -1;
+    if (!noTripleClose && src.startsWith("{{{", open)) {
+      const close = src.indexOf("}}}", open + 3);
+      if (close < 0) noTripleClose = true;
+      else {
+        triple = src.slice(open + 3, close);
+        end = close + 3;
+      }
+    }
+    if (end < 0) {
+      const close = src.indexOf("}}", open + 2);
+      if (close < 0) break; // no "}}" anywhere after this point, so no later tag can match either
+      dbl = src.slice(open + 2, close);
+      end = close + 2;
+    }
+    out += src.slice(last, open) + fn(triple, dbl);
+    last = from = end;
+  }
+  return out + src.slice(last);
+}
 
 /** Rewrites `{{{x}}}` and `{{&x}}` to escaped `{{x}}`; drops partials, delimiter switches and malformed tags. */
 export function neutralizeMustache(src: string): string {
-  return src.replace(TAG, (_m, triple: string | undefined, dbl: string | undefined) => {
+  return replaceMustacheTags(src, (triple, dbl) => {
     if (triple !== undefined) {
       const name = triple.trim().replace(/^&\s*/, "");
       return isName(name) || name === "." ? `{{${name}}}` : "";
@@ -176,9 +210,50 @@ export function cleanEmailHtml(html: string, what = "Content"): string {
   return clean;
 }
 
+/**
+ * Removes every `<...>` tag, repeating until nothing changes so that removing one tag can never splice together a new
+ * one (CodeQL js/incomplete-multi-character-sanitization).
+ */
+function stripTags(s: string): string {
+  let prev: string;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]*>/g, "");
+  } while (s !== prev);
+  return s;
+}
+
+const BLOCK_CLOSERS: Record<string, RegExp> = { style: /<\/style>/gi, script: /<\/script>/gi, head: /<\/head>/gi, title: /<\/title>/gi };
+/**
+ * Removes `<style|script|head|title ...>...</same>` blocks (case-insensitive, shortest match), like
+ * /<(style|script|head|title)[\s\S]*?<\/\1>/gi but in linear time: that regex was quadratic on many unclosed opening
+ * tags (CodeQL js/polynomial-redos). A tag whose closing tag is absent is never searched for again.
+ */
+function removeBlocks(html: string): string {
+  const opener = /<(style|script|head|title)/gi;
+  const unclosed = new Set<string>();
+  let out = "";
+  let last = 0;
+  for (let m = opener.exec(html); m; m = opener.exec(html)) {
+    const tag = m[1]!.toLowerCase();
+    if (unclosed.has(tag)) continue;
+    const closer = BLOCK_CLOSERS[tag]!;
+    closer.lastIndex = m.index + m[0].length;
+    const c = closer.exec(html);
+    if (!c) {
+      unclosed.add(tag);
+      continue;
+    }
+    out += html.slice(last, m.index);
+    last = c.index + c[0].length;
+    opener.lastIndex = last;
+  }
+  return out + html.slice(last);
+}
+
 /** Plain-text channels (in_app / sms / whatsapp) and subjects: no HTML at all, Mustache neutralised. */
 export function cleanPlainText(text: string, what = "Content", { multiline = true } = {}): string {
-  let t = neutralizeMustache(text).replace(/\r\n?/g, "\n").replace(/<[^>]*>/g, "");
+  let t = stripTags(neutralizeMustache(text).replace(/\r\n?/g, "\n"));
   if (!multiline) t = t.replace(/\s*\n\s*/g, " ");
   t = t.trim();
   assertValidSyntax(t, what);
@@ -187,8 +262,7 @@ export function cleanPlainText(text: string, what = "Content", { multiline = tru
 
 /** Convert email HTML to a readable plain-text alternative. */
 export function htmlToText(html: string): string {
-  let h = html
-    .replace(/<(style|script|head|title)[\s\S]*?<\/\1>/gi, "")
+  let h = removeBlocks(html)
     .replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<hr\s*\/?>/gi, "\n----------\n")
@@ -197,7 +271,7 @@ export function htmlToText(html: string): string {
     .replace(/<li[^>]*>/gi, "\n- ")
     .replace(/<img[^>]*alt="([^"]*)"[^>]*>/gi, (_m, alt: string) => (alt ? `[${alt}]` : ""))
     .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, text: string) => {
-      const label = text.replace(/<[^>]*>/g, "").trim();
+      const label = stripTags(text).trim();
       const url = href.replace(/&amp;/g, "&");
       return !label || label === url ? url : `${label} (${url})`;
     });

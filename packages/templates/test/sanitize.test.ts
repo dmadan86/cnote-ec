@@ -85,3 +85,46 @@ describe("htmlToText", () => {
     expect(t).toContain("- one");
   });
 });
+
+describe("linear-time scanners (CodeQL js/polynomial-redos, js/incomplete-multi-character-sanitization)", () => {
+  const LEGACY_TAG = /\{\{\{([\s\S]*?)\}\}\}|\{\{([\s\S]*?)\}\}/g;
+  // Tag boundaries as the old regex found them; each tag is then neutralised on its own.
+  const legacyNeutralize = (src: string) => src.replace(LEGACY_TAG, (m) => neutralizeMustache(m));
+  const pick = (alphabet: string[], n: number, seed: number) => {
+    let x = seed;
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      x = (x * 1103515245 + 12345) % 2147483648;
+      out += alphabet[x % alphabet.length];
+    }
+    return out;
+  };
+
+  it("neutralizeMustache finds the same tags as the old regex on random brace soup", () => {
+    for (let seed = 1; seed <= 3000; seed++) {
+      const s = pick(["{", "}", "a", " ", "&", "#", "/", "x.y"], 1 + (seed % 24), seed);
+      expect(neutralizeMustache(s)).toBe(legacyNeutralize(s));
+    }
+  });
+
+  it("neutralizeMustache stays fast on unclosed tag runs", () => {
+    const t0 = performance.now();
+    neutralizeMustache("{{{{{{a".repeat(20_000));
+    neutralizeMustache("{{{a }} ".repeat(20_000));
+    neutralizeMustache("{{".repeat(50_000));
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("htmlToText drops style/script/head/title blocks and stays fast on unclosed openers", () => {
+    expect(htmlToText("<HEAD><title>x</title></head><p>Hi</p><Script>evil()</SCRIPT><style>p{}</style>")).toBe("Hi");
+    expect(htmlToText("<p>a</p><head>unclosed <p>b</p>")).toContain("unclosed");
+    const t0 = performance.now();
+    htmlToText("<head".repeat(20_000));
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("cleanPlainText and link labels strip tags completely", () => {
+    expect(cleanPlainText("a <scr<script>ipt>alert(1)</script> b")).not.toMatch(/<script/i);
+    expect(htmlToText('<a href="https://x.in">go <b>now</b></a>')).toBe("go now (https://x.in)");
+  });
+});
