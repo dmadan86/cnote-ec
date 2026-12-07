@@ -164,10 +164,10 @@ test.describe("My requirements board and quote comparison", () => {
     await expect(region).toBeFocused();
 
     // shortlist toggle (pressed state, not just colour) and the shortlisted-only filter
-    const shortlist = page.getByRole("button", { name: `Shortlist: ${b.sellerName}` });
+    const shortlist = page.getByRole("button", { name: new RegExp(`^Shortlist\\W+${b.sellerName}$`) });
     await expect(shortlist).toHaveAttribute("aria-pressed", "false");
     await shortlist.click();
-    await expect(page.getByRole("button", { name: `Shortlisted: ${b.sellerName}` })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: new RegExp(`^Shortlisted\\W+${b.sellerName}$`) })).toHaveAttribute("aria-pressed", "true");
     await page.getByLabel("Show shortlisted only").check();
     await expect(table.getByRole("row")).toHaveCount(2);
     await expect(table.getByRole("row").nth(1)).toContainText(b.sellerName);

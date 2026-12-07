@@ -31,8 +31,9 @@ test("quotes show as swipeable cards, with 44px actions, and pass axe", async ({
   await page.getByRole("button", { name: "Next quote" }).click();
   await expect.poll(() => strip.evaluate((el) => el.scrollLeft)).toBeGreaterThan(50);
 
-  for (const name of [`Accept quote from ${a.sellerName}`, `Shortlist: ${b.sellerName}`, `Message ${a.sellerName}`]) {
-    const el = page.getByRole(name.startsWith("Message") ? "link" : "button", { name }).first();
+  const shortlistName = new RegExp(`^Shortlist\\W+${b.sellerName}$`);
+  for (const name of [`Accept quote from ${a.sellerName}`, shortlistName, `Message ${a.sellerName}`]) {
+    const el = page.getByRole(typeof name === "string" && name.startsWith("Message") ? "link" : "button", { name }).first();
     await el.scrollIntoViewIfNeeded();
     expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
