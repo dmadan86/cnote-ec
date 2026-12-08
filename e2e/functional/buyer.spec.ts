@@ -80,8 +80,9 @@ test.describe("marketplace", () => {
     // Wishlist (signed in) and compare
     await page.getByRole("button", { name: `Save ${title}` }).first().click();
     await expect(page.getByRole("button", { name: `Remove ${title} from saved items` }).first()).toBeVisible();
-    await page.getByRole("button", { name: `Add ${title} to compare` }).first().click();
-    await expect(page.getByRole("button", { name: `Remove ${title} from compare` }).first()).toBeVisible();
+    const esc = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    await page.getByRole("button", { name: new RegExp(`^Compare\\W+${esc}$`), pressed: false }).first().click();
+    await expect(page.getByRole("button", { name: new RegExp(`^In compare\\W+${esc}$`), pressed: true }).first()).toBeVisible();
 
     await page.goto("/wishlist");
     await expect(page.getByRole("main").getByRole("link", { name: title }).first()).toBeVisible();
