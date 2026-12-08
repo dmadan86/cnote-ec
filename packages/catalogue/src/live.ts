@@ -270,7 +270,7 @@ export async function unpublishFromLive(listingId: string, sellerBusinessId: str
 // --------------------------------------------------------------------------------------------- re-projection
 
 async function bustMany(listingIds: string[], sellerBusinessId?: string) {
-  await invalidateTags([...listingIds.map(cacheTags.listing), ...(sellerBusinessId ? [cacheTags.sellerListings(sellerBusinessId)] : []), cacheTags.sitemap]);
+  await invalidateTags([...listingIds.map((id) => cacheTags.listing(id)), ...(sellerBusinessId ? [cacheTags.sellerListings(sellerBusinessId)] : []), cacheTags.sitemap]);
   await softInvalidateTags([cacheTags.featured, cacheTags.search]);
 }
 

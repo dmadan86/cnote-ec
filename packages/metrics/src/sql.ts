@@ -17,8 +17,9 @@ const DIM = "CASE WHEN GROUPING(cat) = 1 THEN '' ELSE 'category:' || COALESCE(ca
 /** Returns SQL with $1 = day start, $2 = day end (timestamptz). */
 export function buildSql(spec: MetricSpec): string {
   // explicit casts: Postgres cannot infer a type for a parameter that is only used in `$1 - interval`
-  // or not at all in a given query shape
-  return specSql(spec).replaceAll("$1", "$1::timestamptz").replaceAll("$2", "$2::timestamptz");
+  // or not at all in a given query shape. A replacer function, not a replacement string: inside a
+  // replacement string "$1" is a capture-group reference, which only worked by accident here.
+  return specSql(spec).replace(/\$([12])(?!\d)/g, (_m, n: string) => `$${n}::timestamptz`);
 }
 
 function specSql(spec: MetricSpec): string {

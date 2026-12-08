@@ -21,7 +21,7 @@ const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 const ATTR_SRC = /\ssrc\s*=/i;
 const ATTR_TYPE = /\stype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
 /** MIME types a browser treats as script. Anything else (ld+json, importmap, speculationrules...) is a data block: CSP does not apply to it. */
-const EXECUTABLE = /^(?:|module|(?:text|application)\/(?:javascript|ecmascript|x-javascript|x-ecmascript))$/i;
+const EXECUTABLE = /^(?:module|(?:text|application)\/(?:javascript|ecmascript|x-javascript|x-ecmascript))?$/i;
 
 /** Inline (no `src`) scripts of an HTML document, in document order. */
 export function inlineScripts(html: string): InlineScript[] {
@@ -62,7 +62,7 @@ export function buildManifest(pages: Record<string, string>, opts: { algorithm?:
   }
   const n = Object.keys(pages).length;
   const share = opts.sharedShare ?? 0.9;
-  const shared = [...count].filter(([, c]) => n > 0 && c / n >= share).map(([h]) => h).sort();
+  const shared = [...count].filter(([, c]) => n > 0 && c / n >= share).map(([h]) => h).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const sharedSet = new Set(shared);
   const specific = Object.values(routes).filter((hs) => hs.some((h) => !sharedSet.has(h))).length;
   return {

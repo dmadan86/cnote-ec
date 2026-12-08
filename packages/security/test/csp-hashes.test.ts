@@ -24,6 +24,10 @@ describe("inlineScripts / pageScriptHashes", () => {
     const h = html(`<script type="application/ld+json">{"@type":"Product"}</script>`, `<script type="importmap">{}</script>`, `<script></script>`, `<script type="module">import "/x.js"</script>`, `<script type="text/javascript">1</script>`);
     expect(pageScriptHashes(h)).toEqual([cspHash(`import "/x.js"`), cspHash("1")]);
   });
+  it("treats an empty type attribute as executable (HTML spec) and still skips unknown types", () => {
+    const h = html(`<script type="">2</script>`, `<script type="text/plain">3</script>`, `<script type="MODULE">4</script>`);
+    expect(pageScriptHashes(h)).toEqual([cspHash("2"), cspHash("4")]);
+  });
   it("de-duplicates identical scripts", () => {
     expect(pageScriptHashes(html(`<script>${BOOT}</script>`, `<script>${BOOT}</script>`))).toEqual([cspHash(BOOT)]);
   });
