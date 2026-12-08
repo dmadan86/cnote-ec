@@ -9,7 +9,7 @@
 name: cnote
 services:
   postgres:
-    image: pgvector/pgvector:pg17@sha256:ac08538c6f8b9904c33c8224c5e5706dbe760aca29db1d096972b4052c22a75d
+    image: pgvector/pgvector:pg17@sha256:7d0a41464797aeb9862dfdc0bbf1526b82cfd324cdd8036df19e3545f4a9ccb8
     environment:
       POSTGRES_USER: cnote
       POSTGRES_PASSWORD: cnote
@@ -25,7 +25,7 @@ services:
       timeout: 3s
       retries: 20
   redis:
-    image: redis:8-alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    image: redis:8-alpine@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537
     ports: ["127.0.0.1:6379:6379"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-cnote-dev-redis}
@@ -42,7 +42,7 @@ services:
   # Optional: SEARCH_BACKEND=opensearch. Single node, security plugin disabled for local use only.
   opensearch:
     profiles: ["search"]
-    image: opensearchproject/opensearch:3.8.0@sha256:fafe3fc3587088674669235575aa166228c48bdb940294a8cdbbc1da75236a40
+    image: opensearchproject/opensearch:3.10.1@sha256:02358b2be62b268a404a54581184d027ac0dfa8f875be15fe4c4fa3f8884f464
     environment:
       discovery.type: single-node
       DISABLE_SECURITY_PLUGIN: "true"

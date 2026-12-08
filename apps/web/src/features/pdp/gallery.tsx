@@ -69,12 +69,12 @@ export function Gallery({ images, title }: { images: GalleryImage[]; title: stri
           aria-label={t("openImage", { n: active + 1, total })}
           onClick={() => open(active)}
           className="group absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand-600"
-        >
-          <span aria-hidden className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white">
-            <Maximize2 className="size-3.5" />
-            {active + 1} / {total}
-          </span>
-        </button>
+        />
+        {/* Decorative counter sits outside the button so its text is not compared with the button's name (WCAG 2.5.3). */}
+        <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white">
+          <Maximize2 className="size-3.5" />
+          {active + 1} / {total}
+        </span>
       </div>
       {total > 1 ? (
         <ul className="mt-3 grid grid-cols-5 gap-2" aria-label={t("galleryRegion")}>
