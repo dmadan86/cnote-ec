@@ -7,7 +7,7 @@ status=0
 for dir in packages/* apps/*; do
   [ -f "$dir/vitest.config.ts" ] || continue
   echo "── $dir"
-  if ! (cd "$dir" && npx vitest run --coverage --coverage.reporter=text-summary); then
+  if ! (cd "$dir" && pnpm exec vitest run --coverage --coverage.reporter=text-summary); then
     echo "✗ $dir failed (tests or coverage thresholds)"
     status=1
   fi
