@@ -65,13 +65,15 @@ export function FollowIsland({ businessId, name, className, size = "md" }: { bus
         type="button"
         aria-pressed={following}
         aria-busy={pending}
-        aria-label={following ? t("follow.followingLabel", { name }) : u.signedIn || u.status !== "ready" ? t("follow.followLabel", { name }) : t("follow.signInLabel", { name })}
         title={t("follow.hint")}
         onClick={click}
         className={cn(buttonClasses(following ? "outline-brand" : "outline", size, "min-h-11"), className)}
         data-testid="follow-button"
       >
-        <Icon className="size-4" aria-hidden /> {following ? t("follow.following") : t("follow.follow")}
+        <Icon className="size-4" aria-hidden />
+        {/* The fuller name is sr-only text rather than aria-label; it contains the visible words (WCAG 2.5.3). */}
+        <span aria-hidden>{following ? t("follow.following") : t("follow.follow")}</span>
+        <span className="sr-only">{following ? t("follow.followingLabel", { name }) : u.signedIn || u.status !== "ready" ? t("follow.followLabel", { name }) : t("follow.signInLabel", { name })}</span>
       </button>
       <span role="status" aria-live="polite" className="sr-only">{message}</span>
     </>

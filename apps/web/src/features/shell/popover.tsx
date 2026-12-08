@@ -60,14 +60,21 @@ export function Popover({
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        aria-label={ariaLabel}
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-ink hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
           buttonClassName,
         )}
       >
-        {label}
+        {ariaLabel ? (
+          <>
+            {/* The fuller name is sr-only text, not aria-label: the visible label is still part of it (WCAG 2.5.3). */}
+            <span aria-hidden>{label}</span>
+            <span className="sr-only">{ariaLabel}</span>
+          </>
+        ) : (
+          label
+        )}
         {chevron ? <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} aria-hidden /> : null}
       </button>
       <div

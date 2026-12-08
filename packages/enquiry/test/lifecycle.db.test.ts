@@ -52,6 +52,9 @@ import {
   reachabilityEnabled, REACHABILITY_COPY, recordReachabilityResponse, resolveReachabilityChecks, setReachabilityNotifier, startReachabilityCheck, type ReachabilityMessage,
 } from "../src";
 
+/** A required-by date safely in the future: the schema rejects past dates, so a fixed literal rots. */
+const FUTURE_DATE = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+
 const {
   listRefundReviews, resolveRefundReview,
   acceptLead, createEnquiry, declineLead, expireOverdueOffers, getConversation, getSellerLead, listSellerLeads, reportBuyerProblem, reportDeal,
@@ -277,8 +280,8 @@ describe("createEnquiry", () => {
   it("stores target price / delivery / neededBy round-trip", async () => {
     const buyer = await party("buyer");
     await pool(1);
-    const e = await post(buyer, { targetPricePaise: 125_000, deliveryCity: "Pune", deliveryPincode: "411001", neededBy: "2026-12-01", quantityUnit: "pcs" });
-    expect(e).toMatchObject({ targetPricePaise: 125_000, deliveryCity: "Pune", deliveryPincode: "411001", neededBy: "2026-12-01", quantityUnit: "pcs", awaitingPick: false });
+    const e = await post(buyer, { targetPricePaise: 125_000, deliveryCity: "Pune", deliveryPincode: "411001", neededBy: FUTURE_DATE, quantityUnit: "pcs" });
+    expect(e).toMatchObject({ targetPricePaise: 125_000, deliveryCity: "Pune", deliveryPincode: "411001", neededBy: FUTURE_DATE, quantityUnit: "pcs", awaitingPick: false });
     expect((await listBuyerEnquiries(buyer.businessId))[0]!.id).toBe(e.id);
     expect(await getBuyerEnquiry((await party("other")).businessId, e.id)).toBeNull();
   });
