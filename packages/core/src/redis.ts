@@ -291,10 +291,10 @@ export async function cachedManyTagged<T>(
     }
     return loaded;
   };
-  if (staleIds.length) void coalesce(`refresh:${o.prefix}:${staleIds.sort().join(",")}`, () => refresh(staleIds)).catch(() => undefined);
+  if (staleIds.length) void coalesce(`refresh:${o.prefix}:${staleIds.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(",")}`, () => refresh(staleIds)).catch(() => undefined);
   if (missing.length) {
     for (const id of missing) count(keyOf(id), "miss");
-    const loaded = await coalesce(`many:${o.prefix}:${[...missing].sort().join(",")}`, () => refresh(missing));
+    const loaded = await coalesce(`many:${o.prefix}:${[...missing].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join(",")}`, () => refresh(missing));
     for (const [id, v] of loaded) out.set(id, v);
   }
   return out;

@@ -41,7 +41,7 @@ const onCapability = (cap: string | null) => {
 
 const skipTags = provider === "heuristic" ? ["llm-only"] : [];
 const report = await runEvals(providers, new Date(), undefined, { skipTags, onCapability });
-const run = buildRun({ provider, report, latencies, usage: meter.usage, models: [...meter.models].sort() });
+const run = buildRun({ provider, report, latencies, usage: meter.usage, models: [...meter.models].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)) });
 if (meter.unpriced.size) run.details.unpricedModels = [...meter.unpriced].join(", ");
 
 let baseline: EvalRun | null = null;

@@ -76,7 +76,7 @@ export function computeManifest(read: (file: string) => string): Manifest {
   });
   const ids = new Set<string>();
   for (const f of MODEL_FILES) for (const m of read(f).matchAll(/claude-[a-z0-9][a-z0-9.-]*[a-z0-9]/g)) ids.add(m[0]);
-  const sorted = [...ids].sort();
+  const sorted = [...ids].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return { schema: 1, prompts, models: { ids: sorted, sha256: sha(sorted.join("\n")) } };
 }
 

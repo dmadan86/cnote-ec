@@ -19,8 +19,8 @@ export default async function Templates(props: PageProps<"/templates">) {
   const error = first(sp.error);
   const [all, sf] = await Promise.all([listTemplates(), getStorefront(session.business!.id)]);
   const shown: TemplateView[] = all.filter((t) => (!vertical || t.verticals.includes(vertical) || t.verticals.length === 0) && (!tag || t.tags.includes(tag)));
-  const verticals = [...new Set(all.flatMap((t) => t.verticals))].sort();
-  const tags = [...new Set(all.flatMap((t) => t.tags))].sort();
+  const verticals = [...new Set(all.flatMap((t) => t.verticals))].sort((a, b) => a.localeCompare(b));
+  const tags = [...new Set(all.flatMap((t) => t.tags))].sort((a, b) => a.localeCompare(b));
 
   return (
     <Container className="space-y-6 py-8">

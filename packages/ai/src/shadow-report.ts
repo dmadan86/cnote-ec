@@ -68,7 +68,7 @@ function withinPct(live: unknown, cand: unknown, pct: number): boolean | null {
   return live === 0 ? cand === 0 : Math.abs(cand - live) / Math.abs(live) <= pct;
 }
 
-const uniq = (xs: string[]) => [...new Set(xs)].sort();
+const uniq = (xs: string[]) => [...new Set(xs)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
 /** Pure summary so it is testable without a database. */
 export function summariseShadowPairs(pairs: ShadowPair[]): ShadowComparison[] {

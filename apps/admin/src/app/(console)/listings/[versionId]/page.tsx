@@ -17,7 +17,7 @@ const money = (p: number | null) => (p === null ? null : `₹${(p / 100).toLocal
 
 /** Rows compared column by column; a changed row is highlighted. */
 function rows(live: VersionSnapshot | null, next: VersionSnapshot): { label: string; live: string; next: string; changed: boolean }[] {
-  const keys = [...new Set([...Object.keys(live?.attributes ?? {}), ...Object.keys(next.attributes)])].sort();
+  const keys = [...new Set([...Object.keys(live?.attributes ?? {}), ...Object.keys(next.attributes)])].sort((a, b) => a.localeCompare(b));
   const base: [string, string | number | null | undefined, string | number | null | undefined][] = [
     ["Title", live?.title, next.title],
     ["Category", live?.categoryName, next.categoryName],

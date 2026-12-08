@@ -39,7 +39,7 @@ export async function scoreFile(file: Pick<RelevanceFile, "queries">, rank: (que
     mrr: r3(e.mrr),
     hitRate10: r3(e.hitRate10),
     recall20: r3(e.recall20),
-    byLang: Object.fromEntries([...groups].sort().map(([l, g]) => [l, { queries: g.n, ndcg10: r3(g.ndcg / g.n), mrr: r3(g.rr / g.n), recall20: r3(g.rec / g.n) }])),
+    byLang: Object.fromEntries([...groups].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([l, g]) => [l, { queries: g.n, ndcg10: r3(g.ndcg / g.n), mrr: r3(g.rr / g.n), recall20: r3(g.rec / g.n) }])),
     perQuery: e.perQuery.map((p) => ({ ...p, top: (run[p.id] ?? []).slice(0, 3) })),
   };
 }

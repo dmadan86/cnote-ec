@@ -70,7 +70,7 @@ export async function* iterateOpsLabels(
         subjectType: r.subjectType,
         label: r.status as "approved" | "rejected",
         labelledOn: r.resolvedAt!.toISOString().slice(0, 10),
-        labellerRoles: labeller?.length ? [...labeller].sort() : ["unknown"],
+        labellerRoles: labeller?.length ? [...labeller].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)) : ["unknown"],
         provider: d.provider,
         modelId: d.modelId,
         promptVersion: d.promptVersion,
