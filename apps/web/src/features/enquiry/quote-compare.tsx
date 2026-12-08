@@ -71,9 +71,11 @@ function QuoteActions({ row, enquiryId, t }: { row: ComparisonRow; enquiryId: st
           <input type="hidden" name="enquiryId" value={enquiryId} />
           <input type="hidden" name="quoteId" value={row.quote.id} />
           <input type="hidden" name="shortlisted" value={String(!row.quote.shortlisted)} />
-          <Button type="submit" variant="outline" size="sm" className={TOUCH} disabled={shortlisting} aria-pressed={row.quote.shortlisted} aria-label={t("shortlistFor", { seller })}>
+          <Button type="submit" variant="outline" size="sm" className={TOUCH} disabled={shortlisting} aria-pressed={row.quote.shortlisted}>
             <span aria-hidden="true">{row.quote.shortlisted ? "★ " : "☆ "}</span>
             {row.quote.shortlisted ? t("shortlisted") : t("shortlist")}
+            {/* Name starts with the visible text (WCAG 2.5.3); aria-pressed carries the state. */}
+            <span className="sr-only">: {seller}</span>
           </Button>
         </form>
         <Link href={`/conversations/${row.conversationId}`} className={buttonClasses("outline", "sm", TOUCH)} aria-label={t("messageFor", { seller })}>

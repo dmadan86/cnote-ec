@@ -191,11 +191,11 @@ describe("components (static markup)", () => {
   it("FollowIsland: a labelled, unpressed toggle with the privacy hint; same in Hindi", () => {
     const out = render(<FollowIsland businessId={BIZ} name="Sharma Textiles" />);
     expect(out).toContain('aria-pressed="false"');
-    expect(out).toContain('aria-label="Sign in to follow Sharma Textiles"');
+    expect(out).toContain('<span class="sr-only">Sign in to follow Sharma Textiles</span>');
     expect(out).toContain("never changes how suppliers are ranked");
     expect(out).toContain('role="status"');
     h.user = { status: "ready", signedIn: true };
-    expect(render(<FollowIsland businessId={BIZ} name="Sharma Textiles" />)).toContain('aria-label="Follow Sharma Textiles"');
+    expect(render(<FollowIsland businessId={BIZ} name="Sharma Textiles" />)).toContain('<span class="sr-only">Follow Sharma Textiles</span>');
     expect(render(<FollowIsland businessId={BIZ} name="Sharma" />, "hi")).toContain("फ़ॉलो");
   });
   it("SaveSearch: guests see a sign-in label; the form is closed until opened", () => {

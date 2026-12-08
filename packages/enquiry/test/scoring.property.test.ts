@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { enquiryInputSchema, messageSchema, quoteSchema } from "../src/schemas";
 import { assignSlots, geoFactor, matchScore, rankCandidates, reliabilityFactor, type Candidate, type SellerSignals } from "../src/scoring";
 
+/** A required-by date safely in the future: the schema rejects past dates, so a fixed literal rots. */
+const FUTURE_DATE = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+
 const sigArb: fc.Arbitrary<SellerSignals> = fc.record({
   trustScore: fc.integer({ min: -20, max: 130 }),
   verificationTier: fc.integer({ min: -1, max: 5 }),
@@ -114,7 +117,7 @@ describe("input schemas", () => {
       { quantity: 0 }, { quantity: 1.5 }, { quantity: -1 }, { targetPricePaise: 0 }, { neededBy: "not-a-date" }, { preferredListingId: "nope" },
     ];
     for (const b of bad) expect(enquiryInputSchema.safeParse({ ...ok, ...b }).success, JSON.stringify(b)).toBe(false);
-    expect(enquiryInputSchema.safeParse({ ...ok, deliveryPincode: "560001", neededBy: "2026-12-01", quantity: 5 }).success).toBe(true);
+    expect(enquiryInputSchema.safeParse({ ...ok, deliveryPincode: "560001", neededBy: FUTURE_DATE, quantity: 5 }).success).toBe(true);
   });
   it("trims titles; any whitespace-padded valid input parses to trimmed text", () => {
     fc.assert(fc.property(fc.string({ minLength: 5, maxLength: 50 }).filter((s) => s.trim().length >= 5), (t) => {

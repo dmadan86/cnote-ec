@@ -16,7 +16,7 @@ export interface ScanOptions {
 const fmt = (v: Result) =>
   `${v.id} [${v.impact}] ${v.help}\n${v.nodes
     .slice(0, 5)
-    .map((n) => `    ${n.target.join(" ")}\n      ${n.failureSummary?.split("\n").slice(0, 3).join(" | ")}`)
+    .map((n) => `    ${n.target.join(" ")}\n      ${n.html.slice(0, 240)}\n      ${n.failureSummary?.split("\n").slice(0, 3).join(" | ")}`)
     .join("\n")}\n    ${v.helpUrl}`;
 
 /**
