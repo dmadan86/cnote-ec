@@ -8,7 +8,7 @@ const IST = "+05:30";
 const DAY_MS = 86_400_000;
 
 /** Capabilities that can have ops labels (the review thresholds plus the families that keep their own). */
-export const LABEL_CAPABILITIES = [...Object.keys(REVIEW_THRESHOLDS), "dispute_brief"].sort();
+export const LABEL_CAPABILITIES = [...Object.keys(REVIEW_THRESHOLDS), "dispute_brief"].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 export const LABEL_FORMATS = ["jsonl", "csv"] as const;
 export type LabelFormat = (typeof LABEL_FORMATS)[number];
 

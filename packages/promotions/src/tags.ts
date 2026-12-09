@@ -33,16 +33,16 @@ export async function purgeWeb(tags: WebTag[]): Promise<void> {
 
 /** A pulled or approved promotion must take effect at once: hard purge (never serve a pulled banner stale). */
 export async function bustPromotions(surfaces: string[]): Promise<void> {
-  const tags = [promoTags.all, ...surfaces.map(promoTags.surface)];
+  const tags = [promoTags.all, ...surfaces.map((s) => promoTags.surface(s))];
   await invalidateTags(tags).catch(() => {});
   await purgeWeb(tags.map((tag) => ({ tag, hard: true })));
 }
 
 export async function bustOffers(listingIds: string[]): Promise<void> {
   const ids = [...new Set(listingIds)];
-  const hard = [...ids.map(promoTags.offer), ...ids.map(cacheTags.listing)];
+  const hard = [...ids.map((id) => promoTags.offer(id)), ...ids.map((id) => cacheTags.listing(id))];
   // an ended offer must vanish immediately (hard); the listing tag is soft so the PDP rebuilds in the background
-  await invalidateTags(ids.map(promoTags.offer)).catch(() => {});
+  await invalidateTags(ids.map((id) => promoTags.offer(id))).catch(() => {});
   await softInvalidateTags([promoTags.offers]).catch(() => {});
   await purgeWeb([...hard.map((tag) => ({ tag, hard: tag.startsWith("offer:") })), { tag: promoTags.offers }]);
 }

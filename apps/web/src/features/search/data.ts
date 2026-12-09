@@ -119,7 +119,7 @@ export interface RatingLite {
 
 /** Approved-review rating summaries for a page of cards, batch-loaded (one Redis MGET, one DB query on misses). */
 export async function loadRatings(listingIds: string[]): Promise<Record<string, RatingLite>> {
-  const ids = [...new Set(listingIds)].sort();
+  const ids = [...new Set(listingIds)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   if (!ids.length) return {};
   return safe(
     "reviews.getRatingSummaries",

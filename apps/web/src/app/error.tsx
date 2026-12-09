@@ -8,7 +8,7 @@ import { useFatalView } from "@/i18n/fatal-locale";
  * Root error boundary: unlocalised routes and failures of a layout above the localised/(app) boundaries. It cannot assume a
  * next-intl provider (the locale layout may be what failed), so it takes copy and language from the URL (see fatal-locale.ts).
  */
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function RootError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { locale, copy, home } = useFatalView();
   useEffect(() => {
     console.error(error);

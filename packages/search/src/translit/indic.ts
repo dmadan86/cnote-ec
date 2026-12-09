@@ -167,7 +167,8 @@ const clean = (text: string) => text.replace(/[\u200c\u200d]/g, "").normalize("N
 function splitRuns(text: string): { text: string; indic: boolean }[] {
   const runs: { text: string; indic: boolean }[] = [];
   for (const ch of text) {
-    const indic = scriptOf(ch) !== null || (ch === "‍" || ch === "‌" ? false : false);
+    // ZWJ/ZWNJ never reach here: `clean` strips them before every call
+    const indic = scriptOf(ch) !== null;
     const last = runs[runs.length - 1];
     if (last && last.indic === indic) last.text += ch;
     else runs.push({ text: ch, indic });

@@ -125,7 +125,7 @@ export function parseAxes(raw: unknown): VariantAxis[] {
 export function variantValueKeys(variants: readonly Pick<VariantView, "axisValues">[]): string[] {
   const set = new Set<string>();
   for (const v of variants) for (const [k, val] of Object.entries(v.axisValues)) set.add(`${k}:${val}`.toLowerCase());
-  return [...set].sort();
+  return [...set].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 /** Splits a facet key back into its axis and (lower-cased) value. */

@@ -33,5 +33,6 @@ ENV NODE_ENV=production
 COPY --from=deps --chown=node:node /repo /repo
 USER node
 WORKDIR /repo
-COPY --chown=node:node deploy/docker/migrate.sh /usr/local/bin/migrate.sh
+# root-owned (the runtime user can read and run it via `sh`, but not modify it)
+COPY deploy/docker/migrate.sh /usr/local/bin/migrate.sh
 ENTRYPOINT ["sh", "/usr/local/bin/migrate.sh"]
