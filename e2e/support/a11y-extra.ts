@@ -105,6 +105,12 @@ export async function overflowingElements(page: Page): Promise<string[]> {
     for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.right <= vw + 0.5) continue;
+      // content inside a horizontally scrolling or clipping box (tab strips, carousels, icons) does not widen the page
+      let clipped = false;
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX !== "visible") { clipped = true; break; }
+      }
+      if (clipped) continue;
       if (Array.from(el.children).some((c) => c.getBoundingClientRect().right > vw + 0.5)) continue; // report the innermost
       const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).slice(0, 6).join(".") : "";
       out.push(`${el.tagName.toLowerCase()}${cls ? "." + cls : ""} "${(el.textContent ?? "").trim().slice(0, 30)}" right=${Math.round(r.right)}px vw=${vw}`);
