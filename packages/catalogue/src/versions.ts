@@ -1,6 +1,6 @@
 // Listing versioning: seller working copy → immutable ListingVersion → (auto/staff) review → publisher → LIVE db.
 // See docs/design/listing-versioning-and-live-db.md. ADR-003 (moderation), ADR-007 (events), ADR-008 (HITL).
-import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
+import { createHmac, hkdfSync, randomInt, timingSafeEqual } from "node:crypto";
 import * as ai from "@cnote/ai";
 import { DomainError, emit } from "@cnote/core";
 import { prisma, type Prisma } from "@cnote/db";
@@ -219,7 +219,7 @@ export function diffSnapshots(before: VersionSnapshot | null, after: VersionSnap
     if (x !== y) out.push({ field: key === "categoryName" ? "category" : key, label, before: x, after: y });
   }
   const ba = b?.attributes ?? {};
-  for (const k of [...new Set([...Object.keys(ba), ...Object.keys(after.attributes)])].sort()) {
+  for (const k of [...new Set([...Object.keys(ba), ...Object.keys(after.attributes)])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
     const x = ba[k] ?? null;
     const y = after.attributes[k] ?? null;
     if (x !== y) out.push({ field: `attributes.${k}`, label: k, before: x, after: y });
@@ -398,7 +398,8 @@ export async function submitListingVersion(sellerBusinessId: string, listingId: 
     : 0;
   const policy = autoApprovePolicy();
   const trusted = mayAutoApprove(screening, trust, humanApproved, new Date(), policy);
-  const audit = trusted && Math.random() < policy.sampleRate;
+  // CSPRNG: the audit sample is a moderation control, so a seller must not be able to predict which approvals are checked
+  const audit = trusted && randomInt(2 ** 32) / 2 ** 32 < policy.sampleRate;
   const status: VersionStatus = screening.outcome === "block" ? "rejected" : trusted ? "approved" : "in_review";
   const decided = status === "approved" || status === "rejected";
   const reviewNote = status === "approved" ? `Auto-approved (trusted seller, clean screening${audit ? "; sampled for post-publication staff audit" : ""})` : status === "rejected" ? screening.reason : null;

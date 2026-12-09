@@ -66,7 +66,7 @@ export interface IndexFilters {
 }
 
 const uniq = (xs: string[] | undefined, lower: boolean): string[] | undefined => {
-  const out = [...new Set((xs ?? []).map((x) => (lower ? x.trim().toLowerCase() : x.trim())).filter(Boolean))].sort();
+  const out = [...new Set((xs ?? []).map((x) => (lower ? x.trim().toLowerCase() : x.trim())).filter(Boolean))].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return out.length ? out : undefined;
 };
 
@@ -90,7 +90,7 @@ export function normaliseFilters(f: SearchFilters | undefined): SearchFilters {
   if (f.hasPrice) out.hasPrice = true;
   if (f.inStockOnly) out.inStockOnly = true;
   const variantOptions: Record<string, string[]> = {};
-  for (const axis of Object.keys(f.variantOptions ?? {}).map((a) => a.trim().toLowerCase()).filter(Boolean).sort()) {
+  for (const axis of Object.keys(f.variantOptions ?? {}).map((a) => a.trim().toLowerCase()).filter(Boolean).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
     const values = uniq(Object.entries(f.variantOptions ?? {}).filter(([k]) => k.trim().toLowerCase() === axis).flatMap(([, v]) => v), true);
     if (values) variantOptions[axis] = values;
   }
@@ -185,7 +185,7 @@ export const MAX_VARIANT_FACET_BUCKETS = 60;
 export function variantKeysOf(variants: readonly { axisValues: Record<string, string> }[] | undefined): string[] {
   const set = new Set<string>();
   for (const v of variants ?? []) for (const [k, val] of Object.entries(v.axisValues)) set.add(`${k}:${val}`.toLowerCase());
-  return [...set].sort();
+  return [...set].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 function tallyMany(rows: FilterRow[], f: IndexFilters, dim: FacetDimension, keysOf: (r: FilterRow) => string[]): FacetBucketLite[] {

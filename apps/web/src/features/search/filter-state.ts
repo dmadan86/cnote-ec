@@ -52,7 +52,7 @@ export function parseVariantParams(v: string | string[] | undefined): Record<str
     const arr = (out[axis] ??= []);
     if (!arr.includes(value) && arr.length < MAX_VARIANT_VALUES) arr.push(value);
   }
-  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, vs]) => [k, [...vs].sort()]));
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, vs]) => [k, [...vs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))]));
 }
 
 /** "size:xl" -> axis "size", value "xl" (null for a malformed facet key). */

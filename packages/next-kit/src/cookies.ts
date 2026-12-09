@@ -41,8 +41,8 @@ export function clearAuthCookies(store: CookieWriter) {
 export function safeNext(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || /[\u0000-\u001f\\]/.test(next)) return fallback;
   try {
-    const u = new URL(next, "http://local.invalid");
-    if (u.origin !== "http://local.invalid") return fallback;
+    const u = new URL(next, "https://local.invalid");
+    if (u.origin !== "https://local.invalid") return fallback;
   } catch {
     return fallback;
   }

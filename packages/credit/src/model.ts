@@ -114,4 +114,4 @@ export const BAND_LIMITS: Record<Band, { advanceBps: number; bnplCapPaise: numbe
 };
 
 /** Stable hash input of a feature vector (dedupes identical recomputes). */
-export const featureKey = (f: CreditFeatures): string => JSON.stringify(Object.keys(EMPTY_FEATURES).sort().map((k) => [k, (f as unknown as Record<string, unknown>)[k]]));
+export const featureKey = (f: CreditFeatures): string => JSON.stringify(Object.keys(EMPTY_FEATURES).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map((k) => [k, (f as unknown as Record<string, unknown>)[k]]));

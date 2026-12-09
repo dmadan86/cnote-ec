@@ -24,6 +24,10 @@ describe("inlineScripts / pageScriptHashes", () => {
     const h = html(`<script type="application/ld+json">{"@type":"Product"}</script>`, `<script type="importmap">{}</script>`, `<script></script>`, `<script type="module">import "/x.js"</script>`, `<script type="text/javascript">1</script>`);
     expect(pageScriptHashes(h)).toEqual([cspHash(`import "/x.js"`), cspHash("1")]);
   });
+  it("treats an empty type attribute as executable (HTML spec) and still skips unknown types", () => {
+    const h = html(`<script type="">2</script>`, `<script type="text/plain">3</script>`, `<script type="MODULE">4</script>`);
+    expect(pageScriptHashes(h)).toEqual([cspHash("2"), cspHash("4")]);
+  });
   it("de-duplicates identical scripts", () => {
     expect(pageScriptHashes(html(`<script>${BOOT}</script>`, `<script>${BOOT}</script>`))).toEqual([cspHash(BOOT)]);
   });
@@ -44,6 +48,14 @@ describe("buildManifest", () => {
     expect(m.shared).toEqual([cspHash(BOOT)]);
     expect(m.stats).toMatchObject({ pages: 11, distinctHashes: 11, sharedHashes: 1, pagesWithPageSpecificScripts: 10, maxPerPage: 2 });
     expect(m.routes["/static"]).toEqual([cspHash(BOOT)]);
+  });
+  it("lists several shared hashes in code-unit order, whatever order the pages use", () => {
+    const scripts = ["a()", "b()", "c()", "d()"];
+    const pages = { "/x": html(...scripts.map((t) => `<script>${t}</script>`)), "/y": html(...[...scripts].reverse().map((t) => `<script>${t}</script>`)) };
+    const m = buildManifest(pages, { sharedShare: 1 });
+    const expected = scripts.map((t) => cspHash(t)).sort();
+    expect(m.shared).toEqual(expected);
+    expect(m.stats).toMatchObject({ sharedHashes: 4, pagesWithPageSpecificScripts: 0 });
   });
   it("handles an empty site", () => {
     expect(buildManifest({}).stats).toMatchObject({ pages: 0, distinctHashes: 0, maxPerPage: 0 });

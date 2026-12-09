@@ -38,6 +38,9 @@ describe("registry", () => {
       const sql = withWindow(buildSql(m.spec), m.windowDays);
       expect(sql).not.toContain("__W__");
       expect(sql).toContain("$2::timestamptz");
+      // every parameter reference is cast exactly once
+      expect(sql).not.toMatch(/\$[12](?!::timestamptz)/);
+      expect(sql).not.toContain("::timestamptz::timestamptz");
     }
   });
 });

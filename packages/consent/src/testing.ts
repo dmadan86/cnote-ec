@@ -19,7 +19,7 @@ export function sourceFiles(dir: string): string[] {
     }
   };
   walk(dir);
-  return out.sort();
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 export const read = (file: string): string => readFileSync(file, "utf8");

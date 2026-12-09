@@ -53,7 +53,7 @@ export function checkGroups(input: unknown): GroupsCheck {
     }
     if (clean.length < 2) return void errors.push(`${at}: needs at least two different terms.`);
     if (clean.length > MAX_TERMS_PER_GROUP) return void errors.push(`${at}: at most ${MAX_TERMS_PER_GROUP} terms per group.`);
-    const key = [...clean].sort().join("\u0000");
+    const key = [...clean].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).join("\u0000");
     if (seen.has(key)) return;
     seen.add(key);
     const note = typeof (raw as { note?: unknown }).note === "string" ? (raw as { note: string }).note.trim().slice(0, 200) : "";

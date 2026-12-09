@@ -102,13 +102,14 @@ export function scanKeyedSites(): KeyedSite[] {
           const exprs: string[] = [];
           const body = raw.slice(1, -1).replace(/\$\{([^{}]*)\}/g, (_x, e: string) => {
             exprs.push(e);
-            return `\u0000${exprs.length - 1}\u0000`;
+            // private-use sentinel (never appears in source text); avoids a control character in the regex below
+            return `${exprs.length - 1}`;
           });
           message = body;
           names.push(...paramNames(args[4]));
           // map placeholders positionally onto the params object names
           const list = names;
-          message = message.replace(/\u0000(\d+)\u0000/g, (_x, i: string) => `{${list[Number(i)] ?? `?${i}`}}`);
+          message = message.replace(/(\d+)/g, (_x, i: string) => `{${list[Number(i)] ?? `?${i}`}}`);
         } else continue;
         sites.push({ file, key, message, params: paramNames(args[4]) });
       }

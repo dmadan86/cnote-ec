@@ -54,7 +54,7 @@ export function assertSameOrigin(req: Request, extraOrigins: string[] = []): voi
 export function safeRedirectPath(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\") || /[\u0000-\u001f\\]/.test(next)) return fallback;
   try {
-    if (new URL(next, "http://local.invalid").origin !== "http://local.invalid") return fallback;
+    if (new URL(next, "https://local.invalid").origin !== "https://local.invalid") return fallback;
   } catch {
     return fallback;
   }

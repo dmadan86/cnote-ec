@@ -41,7 +41,7 @@ function discoverNamespaces(): string[] {
   } catch {
     /* no fs: the known list is used */
   }
-  return [...found].sort();
+  return [...found].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 async function loadFile(locale: string, ns: string | null): Promise<Json | null> {

@@ -98,7 +98,7 @@ async function resolveCategories(slugs: string[]): Promise<{ ids: string[]; name
       frontier = next;
     }
   }
-  return ids.size ? { ids: [...ids].sort(), name } : null;
+  return ids.size ? { ids: [...ids].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)), name } : null;
 }
 
 async function run(nq: ReturnType<typeof normaliseQuery>, filters: SearchFilters, sort: SearchSort, limit: number, cursor: string | undefined, translit: boolean, syn: SynonymSet = NO_SYNONYMS): Promise<Page> {

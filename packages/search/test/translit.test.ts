@@ -35,6 +35,9 @@ describe("toRoman (strict, ISO 15919-ish)", () => {
   it("ignores ZWJ/ZWNJ and stray nukta/avagraha", () => {
     expect(toRoman("क‍्ष")).toBe(toRoman("क्ष"));
     expect(toRoman("ऽ")).toBe("");
+    // a joiner between an Indic and a Latin run must not split or merge the runs
+    expect(toRoman("कपास‌ box")).toBe(toRoman("कपास box"));
+    expect(colloquial("कपास‍ box", "deva")).toBe(colloquial("कपास box", "deva"));
   });
   it("marks digraph collisions with a middle dot", () => {
     expect(toRoman("क्ह")).toBe("k·ha");

@@ -122,7 +122,7 @@ export async function listTemplates(): Promise<TemplateListGroup[]> {
     list.push({ ...trow(r), publishedVersion: r.published?.version ?? null, hasDraft: r.versions.length > 0, lastEditedAt: iso(r.updatedAt) });
     byKey.set(r.key, list);
   }
-  const keys = [...new Set([...defs.keys(), ...byKey.keys()])].sort();
+  const keys = [...new Set([...defs.keys(), ...byKey.keys()])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return keys.map((key) => {
     const def = defs.get(key) ?? null;
     const list = byKey.get(key) ?? [];

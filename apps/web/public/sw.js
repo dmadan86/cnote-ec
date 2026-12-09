@@ -59,6 +59,10 @@ function storable(res) {
   return !/no-store|private/i.test(res.headers.get("cache-control") || "");
 }
 
+function ignore() {
+  return null;
+}
+
 function trim(cacheName, max) {
   return caches.open(cacheName).then(function (cache) {
     return cache.keys().then(function (keys) {
@@ -73,8 +77,9 @@ function cacheFirst(request, cacheName, max) {
       if (hit) return hit;
       return fetch(request).then(function (res) {
         if (storable(res)) {
-          cache.put(request, res.clone());
-          if (max) trim(cacheName, max);
+          // best effort: a full quota or an evicted cache must not surface as an unhandled rejection
+          cache.put(request, res.clone()).catch(ignore);
+          if (max) trim(cacheName, max).catch(ignore);
         }
         return res;
       });
@@ -88,7 +93,7 @@ function networkFirstNavigation(request) {
     .then(function (res) {
       if (isCacheableNavigation(path) && storable(res)) {
         var copy = res.clone();
-        caches.open(PAGE_CACHE).then(function (cache) { return cache.put(request, copy); });
+        caches.open(PAGE_CACHE).then(function (cache) { return cache.put(request, copy); }).catch(ignore);
       }
       return res;
     })

@@ -53,7 +53,7 @@ export async function listCategoryStatuses(): Promise<CategoryStatus[]> {
     prisma.qualityCheck.findMany({ distinct: ["categorySlug"], select: { categorySlug: true } }),
   ]);
   const env = envCategories();
-  const slugs = [...new Set([...cfg.map((c) => c.categorySlug), ...checked.map((c) => c.categorySlug), ...env])].sort();
+  const slugs = [...new Set([...cfg.map((c) => c.categorySlug), ...checked.map((c) => c.categorySlug), ...env])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return Promise.all(slugs.map(async (slug) => {
     const c = cfg.find((x) => x.categorySlug === slug);
     return { ...(await categoryAccuracy(slug)), enabled: c?.enabled === true || env.includes(slug), fromEnv: env.includes(slug), pilot: c?.pilot === true, updatedAt: c?.updatedAt.toISOString() ?? null };

@@ -21,11 +21,11 @@ export async function teamRoles(businessId: string): Promise<Map<string, TeamRol
 export function eligibleFor(level: Pick<ChainLevel, "role" | "personIds">, roles: Map<string, TeamRole>, exclude: ReadonlySet<string>): string[] {
   if (level.personIds.length > 0) {
     const named = level.personIds.filter((id) => !exclude.has(id) && can(roles.get(id) ?? "viewer", "approvals.decide"));
-    if (named.length > 0) return [...new Set(named)].sort();
+    if (named.length > 0) return [...new Set(named)].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     // the named members left the team or lost the right: fall back to the role so a request cannot be orphaned
   }
   const ok = SATISFIED_BY[level.role];
-  return [...roles.entries()].filter(([id, r]) => ok.includes(r) && !exclude.has(id)).map(([id]) => id).sort();
+  return [...roles.entries()].filter(([id, r]) => ok.includes(r) && !exclude.has(id)).map(([id]) => id).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 export interface ActiveDelegation {
@@ -43,7 +43,7 @@ export async function activeDelegations(businessId: string, now: Date): Promise<
 /** Approvers plus the colleagues currently covering for them: everyone who should be told a level is open. */
 export function withDelegates(approvers: readonly string[], delegations: readonly ActiveDelegation[], roles: Map<string, TeamRole>, exclude: ReadonlySet<string>): string[] {
   const extra = delegations.filter((d) => approvers.includes(d.delegatorPersonId) && roles.has(d.delegatePersonId) && !exclude.has(d.delegatePersonId)).map((d) => d.delegatePersonId);
-  return [...new Set([...approvers, ...extra])].sort();
+  return [...new Set([...approvers, ...extra])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
 export interface DeciderRight {
