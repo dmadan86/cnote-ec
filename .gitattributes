@@ -1,0 +1,7 @@
+# Normalise line endings in the repo; check out shell scripts and container inputs with LF everywhere.
+# Without this, Windows clones (core.autocrlf=true) get CRLF in deploy/docker/migrate.sh and the migrate image fails
+# with "set: Illegal option -".
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf
