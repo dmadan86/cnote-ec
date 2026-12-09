@@ -49,6 +49,14 @@ describe("buildManifest", () => {
     expect(m.stats).toMatchObject({ pages: 11, distinctHashes: 11, sharedHashes: 1, pagesWithPageSpecificScripts: 10, maxPerPage: 2 });
     expect(m.routes["/static"]).toEqual([cspHash(BOOT)]);
   });
+  it("lists several shared hashes in code-unit order, whatever order the pages use", () => {
+    const scripts = ["a()", "b()", "c()", "d()"];
+    const pages = { "/x": html(...scripts.map((t) => `<script>${t}</script>`)), "/y": html(...[...scripts].reverse().map((t) => `<script>${t}</script>`)) };
+    const m = buildManifest(pages, { sharedShare: 1 });
+    const expected = scripts.map((t) => cspHash(t)).sort();
+    expect(m.shared).toEqual(expected);
+    expect(m.stats).toMatchObject({ sharedHashes: 4, pagesWithPageSpecificScripts: 0 });
+  });
   it("handles an empty site", () => {
     expect(buildManifest({}).stats).toMatchObject({ pages: 0, distinctHashes: 0, maxPerPage: 0 });
   });
