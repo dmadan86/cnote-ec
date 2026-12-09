@@ -17,7 +17,7 @@
     "@cnote/core": "workspace:*",
     "@cnote/db": "workspace:*",
     "@cnote/identity": "workspace:*",
-    "zod": "^4.6.5",
+    "zod": "^4.6.6",
     "@cnote/media": "workspace:*",
     "@cnote/live-db": "workspace:*"
   }

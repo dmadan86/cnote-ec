@@ -19,6 +19,6 @@
     "@cnote/identity": "workspace:*",
     "@cnote/media": "workspace:*",
     "@cnote/quality": "workspace:*",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   }
 }
