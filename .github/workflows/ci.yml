@@ -138,13 +138,13 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Install Playwright Chromium
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright Chromium + WebKit
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
-            pnpm exec playwright install-deps chromium
+            pnpm exec playwright install-deps chromium webkit
           else
-            pnpm exec playwright install --with-deps chromium
+            pnpm exec playwright install --with-deps chromium webkit
           fi
       - name: Prepare e2e databases and build web + seller
         run: pnpm test:e2e:build
