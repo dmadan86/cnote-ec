@@ -46,6 +46,13 @@ export interface OndcConfig {
   groPhone: string;
 }
 
+/** Strips trailing "/" without a regex: `/\/+$/` is quadratic on long runs of "/" (CodeQL js/polynomial-redos). */
+function trimTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47 /* "/" */) end--;
+  return s.slice(0, end);
+}
+
 const list = (v: string | undefined, dflt: string[]): string[] => {
   const out = (v ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return out.length ? out : dflt;
@@ -65,10 +72,10 @@ export function loadConfig(env: Env = process.env): OndcConfig {
   return {
     enabled: env.ONDC_ENABLED === "true" || env.ONDC_ENABLED === "1",
     env: which,
-    registryUrl: (env.ONDC_REGISTRY_URL?.trim() || REGISTRY_URLS[which]).replace(/\/+$/, ""),
+    registryUrl: trimTrailingSlashes(env.ONDC_REGISTRY_URL?.trim() || REGISTRY_URLS[which]),
     subscriberId: env.ONDC_SUBSCRIBER_ID?.trim() ?? "",
     uniqueKeyId: env.ONDC_UNIQUE_KEY_ID?.trim() ?? "",
-    subscriberUrl: (env.ONDC_SUBSCRIBER_URL?.trim() ?? "").replace(/\/+$/, ""),
+    subscriberUrl: trimTrailingSlashes(env.ONDC_SUBSCRIBER_URL?.trim() ?? ""),
     signingPrivateKey,
     signingPublicKey: signingPrivateKey ? safePub(signingPrivateKey) : null,
     encryptionPrivateKey: env.ONDC_ENCRYPTION_PRIVATE_KEY?.trim() || null,

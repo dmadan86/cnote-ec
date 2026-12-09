@@ -20,6 +20,6 @@
     "@cnote/identity": "workspace:*",
     "@cnote/reviews": "workspace:*",
     "@cnote/templates": "workspace:*",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   }
 }

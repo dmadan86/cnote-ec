@@ -19,7 +19,7 @@
     "@cnote/search": "workspace:*",
     "@hono/node-server": "^2.1.4",
     "@sentry/node": "^11.6.0",
-    "hono": "^4.13.11",
-    "zod": "^4.6.5"
+    "hono": "^4.13.16",
+    "zod": "^4.6.6"
   }
 }

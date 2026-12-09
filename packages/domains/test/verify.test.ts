@@ -104,7 +104,7 @@ describe("checkCaa", () => {
   it("warns when only other CAs are allowed", async () => {
     const c = await checkCaa(r({ "acme.com": [{ issue: "digicert.com" }] }), "www.acme.com", ["letsencrypt.org"]);
     expect(c.blocking).toBe(true);
-    expect(c.warning).toMatch(/letsencrypt\.org/);
+    expect(c.warning).toContain("letsencrypt.org");
   });
   it('treats issue ";" (deny all) as blocking', async () => {
     expect((await checkCaa(r({ "www.acme.com": [{ issue: ";" }] }), "www.acme.com", ["letsencrypt.org"])).blocking).toBe(true);

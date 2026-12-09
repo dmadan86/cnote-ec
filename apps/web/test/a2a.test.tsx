@@ -19,6 +19,15 @@ const { ActivityList, ConfirmList, HistoryTable, MandateList, Transcript } = awa
 const t = en.a2a as unknown as A2aLabels;
 const LOCALES = ["hi", "kn", "ta", "te", "mr", "gu", "bn"] as const;
 type Json = { [k: string]: Json | string };
+/** Visible text of rendered markup: strips tags until none are left (a single pass could splice a new tag together). */
+const textContent = (html: string) => {
+  let prev: string;
+  do {
+    prev = html;
+    html = html.replace(/<[^>]+>/g, "");
+  } while (html !== prev);
+  return html;
+};
 const ph = (m: string) => [...m.matchAll(/\{(\w+)/g)].map((x) => x[1]!).sort().join();
 
 describe("a2a catalogue", () => {
@@ -193,8 +202,9 @@ describe("a2a markup accessibility contracts", () => {
     const html = renderToStaticMarkup(<Transcript n={neg} t={t} bcp47="en-IN" />);
     expect(html).toContain('<caption class="sr-only">Offers and replies in this negotiation, oldest first</caption>');
     for (const h of ["Who", "Type", "Price per unit", "Quantity", "Unit", "Lead time", "Terms", "Valid until"]) expect(html).toMatch(new RegExp(`<th scope="col"[^>]*>${h}</th>`));
-    expect(html.replace(/<[^>]+>/g, "")).toContain("You (agent)");
-    expect(html.replace(/<[^>]+>/g, "")).toContain("Acme Packs (connected agent)");
+    const text = textContent(html);
+    expect(text).toContain("You (agent)");
+    expect(text).toContain("Acme Packs (connected agent)");
     expect(html).toContain("₹19");
     expect(html).toContain("Delivery: Ex-works");
     expect(html).toContain("Payment: 30 days");

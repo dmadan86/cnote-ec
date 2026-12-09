@@ -18,6 +18,13 @@ export interface S3StoreConfig {
   forcePathStyle?: boolean;
 }
 
+/** Strips trailing "/" without a regex: `/\/+$/` is quadratic on long runs of "/" (CodeQL js/polynomial-redos). */
+function trimTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s.charCodeAt(end - 1) === 47 /* "/" */) end--;
+  return s.slice(0, end);
+}
+
 const notFound = (e: unknown) => {
   const x = e as { name?: string; $metadata?: { httpStatusCode?: number } };
   return x?.name === "NotFound" || x?.name === "NoSuchKey" || x?.$metadata?.httpStatusCode === 404;
@@ -90,6 +97,6 @@ export class S3MediaStore implements MediaStore {
   publicUrl(key: string): string | null {
     if (this.bucket !== "public" || !this.cfg.publicBaseUrl) return null;
     assertMediaKey(key, this.bucket);
-    return `${this.cfg.publicBaseUrl.replace(/\/+$/, "")}/${key}`;
+    return `${trimTrailingSlashes(this.cfg.publicBaseUrl)}/${key}`;
   }
 }

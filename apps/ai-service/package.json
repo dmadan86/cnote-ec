@@ -17,6 +17,6 @@
     "@cnote/observability": "workspace:*",
     "@hono/node-server": "^2.1.4",
     "@sentry/node": "^11.6.0",
-    "hono": "^4.13.11"
+    "hono": "^4.13.16"
   }
 }

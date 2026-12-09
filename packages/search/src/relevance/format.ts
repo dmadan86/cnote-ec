@@ -12,8 +12,17 @@ import { z } from "zod";
 
 export const GRADES = [0, 1, 2, 3] as const;
 
+/** Strips leading/trailing "-" without `/^-+|-+$/g`, which is quadratic on long runs of "-" (CodeQL js/polynomial-redos). */
+const trimDashes = (s: string): string => {
+  let start = 0;
+  let end = s.length;
+  while (start < end && s[start] === "-") start++;
+  while (end > start && s[end - 1] === "-") end--;
+  return s.slice(start, end);
+};
+
 export const productKeyOf = (title: string): string =>
-  title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 120);
+  trimDashes(title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")).slice(0, 120);
 
 /** Dedupe key of a query: folded like the search pipeline folds it. */
 export const queryKeyOf = (q: string): string => q.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 200);
