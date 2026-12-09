@@ -27,6 +27,10 @@ export async function expectNoBlockingViolations(page: Page, info: TestInfo, opt
   let axe = new AxeBuilder({ page }).withTags(WCAG_TAGS);
   if (opts.knownRules?.length) axe = axe.disableRules(opts.knownRules);
   for (const sel of opts.exclude ?? []) axe = axe.exclude(sel);
+  // Scan from the top: a keyboard step earlier in the test may have scrolled the page, and then the sticky header
+  // overlaps in-flow links near the top, which axe reports as "partially obscured" target-size failures that no
+  // user hits (the header never covers them at rest). Flaky across runs depending on scroll position.
+  await page.evaluate(() => window.scrollTo(0, 0));
   const { violations } = await axe.analyze();
   for (const v of violations.filter((x) => !BLOCKING.has(x.impact ?? ""))) {
     info.annotations.push({ type: "a11y-moderate", description: `${page.url()}: ${v.id} (${v.nodes.length} node(s)) ${v.help}` });
