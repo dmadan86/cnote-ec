@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderMustache } from "../src/assemble";
-import { cleanEmailHtml, cleanPlainText, htmlToText, neutralizeMustache, sanitizeEmailHtml } from "../src/sanitize";
+import { cleanEmailHtml, cleanPlainText, htmlToText, neutralizeMustache, removeHiddenSpans, sanitizeEmailHtml } from "../src/sanitize";
 
 describe("mustache safety", () => {
   it("escapes {{var}} for HTML", () => {
@@ -120,6 +120,27 @@ describe("linear-time scanners (CodeQL js/polynomial-redos, js/incomplete-multi-
     expect(htmlToText("<p>a</p><head>unclosed <p>b</p>")).toContain("unclosed");
     const t0 = performance.now();
     htmlToText("<head".repeat(20_000));
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("removeHiddenSpans removes the same spans as the old regex on random tag soup", () => {
+    const legacy = (h: string) => h.replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "");
+    const parts = ["<span", "<SPAN", " style=\"", "display:none", "display: none", "DISPLAY:NONE", "display:", ">", "</span>", "</SPAN>", "x", " ", "\""];
+    for (let seed = 1; seed <= 4000; seed++) {
+      const s = pick(parts, 1 + (seed % 16), seed);
+      expect(removeHiddenSpans(s), JSON.stringify(s)).toBe(legacy(s));
+    }
+  });
+
+  it("htmlToText drops hidden preheader spans, keeps visible ones, and stays fast on repeated span openers", () => {
+    expect(htmlToText('<span style="display:none">preview</span><p>Body <span style="color: red">red</span></p>')).toBe("Body red");
+    expect(htmlToText('<SPAN STYLE="DISPLAY: NONE">a</SPAN><span>b</span>')).toBe("b");
+    const t0 = performance.now();
+    removeHiddenSpans("<span".repeat(30_000));
+    removeHiddenSpans("<span" + "display:none".repeat(30_000));
+    removeHiddenSpans("<span display:none>".repeat(30_000));
+    removeHiddenSpans("<span>x".repeat(30_000));
+    htmlToText("<span".repeat(20_000) + ">");
     expect(performance.now() - t0).toBeLessThan(1000);
   });
 

@@ -18,7 +18,9 @@ const isName = (n: string) => NAME.test(n) && !n.split(".").some((seg) => PROTO_
  * closing delimiter is known to be absent from some position on, it is never searched for again.
  */
 function replaceMustacheTags(src: string, fn: (triple: string | undefined, dbl: string | undefined) => string): string {
-  let out = "";
+  // Collected as segments and joined once: the output is assembled from slices of `src` and from `fn`, never from
+  // string concatenation with the input, so no input text is spliced into template syntax (CodeQL js/unsafe-code-construction).
+  const parts: string[] = [];
   let last = 0;
   let from = 0;
   let noTripleClose = false;
@@ -42,10 +44,11 @@ function replaceMustacheTags(src: string, fn: (triple: string | undefined, dbl: 
       dbl = src.slice(open + 2, close);
       end = close + 2;
     }
-    out += src.slice(last, open) + fn(triple, dbl);
+    parts.push(src.slice(last, open), fn(triple, dbl));
     last = from = end;
   }
-  return out + src.slice(last);
+  parts.push(src.slice(last));
+  return parts.join("");
 }
 
 /** Rewrites `{{{x}}}` and `{{&x}}` to escaped `{{x}}`; drops partials, delimiter switches and malformed tags. */
@@ -251,6 +254,46 @@ function removeBlocks(html: string): string {
   return out + html.slice(last);
 }
 
+const SPAN_OPEN = /<span/gi;
+const SPAN_CLOSE = /<\/span>/gi;
+const HIDDEN = /display:\s*none/gi;
+/**
+ * Removes `<span ...display:none...>...</span>` (case-insensitive, shortest match), with the same leftmost-match result as
+ * /<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi but in linear time: that regex was quadratic on many `<span` or
+ * `display:none` repetitions inside one unterminated tag (CodeQL js/polynomial-redos). Every `<span` start between two
+ * `>` shares the same tag end, so the last `display:none` before that `>` is found once per tag end, and a missing
+ * `>` or `</span>` ends the scan, because no later start could match either.
+ */
+/** @internal exported for tests; not part of the package entry. */
+export function removeHiddenSpans(html: string): string {
+  const parts: string[] = [];
+  let last = 0;
+  let tagEnd = -1; // the `>` closing the tag region scanned last
+  let lastHidden = -1; // start of the last `display:\s*none` match fully inside that region
+  SPAN_OPEN.lastIndex = 0;
+  for (let m = SPAN_OPEN.exec(html); m; m = SPAN_OPEN.exec(html)) {
+    const attrsFrom = m.index + m[0].length;
+    if (attrsFrom > tagEnd) {
+      tagEnd = html.indexOf(">", attrsFrom);
+      if (tagEnd < 0) break;
+      lastHidden = -1;
+      // scan only this tag's text, so each character is looked at in one region at most
+      const attrs = html.slice(attrsFrom, tagEnd);
+      HIDDEN.lastIndex = 0;
+      for (let h = HIDDEN.exec(attrs); h; h = HIDDEN.exec(attrs)) lastHidden = attrsFrom + h.index;
+    }
+    if (lastHidden < attrsFrom) continue;
+    SPAN_CLOSE.lastIndex = tagEnd + 1;
+    const close = SPAN_CLOSE.exec(html);
+    if (!close) break;
+    parts.push(html.slice(last, m.index));
+    last = close.index + close[0].length;
+    SPAN_OPEN.lastIndex = last;
+  }
+  parts.push(html.slice(last));
+  return parts.join("");
+}
+
 /** Plain-text channels (in_app / sms / whatsapp) and subjects: no HTML at all, Mustache neutralised. */
 export function cleanPlainText(text: string, what = "Content", { multiline = true } = {}): string {
   let t = stripTags(neutralizeMustache(text).replace(/\r\n?/g, "\n"));
@@ -262,8 +305,7 @@ export function cleanPlainText(text: string, what = "Content", { multiline = tru
 
 /** Convert email HTML to a readable plain-text alternative. */
 export function htmlToText(html: string): string {
-  let h = removeBlocks(html)
-    .replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "")
+  let h = removeHiddenSpans(removeBlocks(html))
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<hr\s*\/?>/gi, "\n----------\n")
     .replace(/<\/(p|div|h[1-6]|tr|table|blockquote|ul|ol)>/gi, "\n\n")
