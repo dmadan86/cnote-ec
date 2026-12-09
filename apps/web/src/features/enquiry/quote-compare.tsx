@@ -218,7 +218,7 @@ export function QuoteCompare({ comparison, landed }: { comparison: QuoteComparis
             <>
               {/* Desktop / tablet: table */}
               <div className="hidden md:block">
-                <div role="region" aria-label={t("caption")} tabIndex={0} className="overflow-x-auto rounded-lg border border-line focus-visible:outline-2 focus-visible:outline-brand-600">
+                <div role="region" aria-label={t("caption")} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-line focus-visible:outline-2 focus-visible:outline-brand-600">
                   <table className="w-full min-w-[60rem] border-collapse text-left text-sm">
                     <caption className="sr-only">{t("caption")}</caption>
                     <thead className="bg-canvas text-xs text-muted">
@@ -286,7 +286,7 @@ export function QuoteCompare({ comparison, landed }: { comparison: QuoteComparis
                   role="region"
                   aria-label={t("caption")}
                   tabIndex={0}
-                  className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-brand-600"
+                  className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-brand-600"
                 >
                   {shown.map((r, i) => (
                     <article key={r.matchId} aria-label={t("cardOf", { n: i + 1, total: shown.length })} className="w-[85%] shrink-0 snap-center rounded-card border border-line bg-surface p-4" data-testid="quote-card">
