@@ -13,6 +13,7 @@ import { OPTIONAL_CATEGORIES, serverClearable, type ConsentApp, type StorageEntr
 import { DomainError, rateLimit } from "@cnote/core";
 import { clientIp } from "@cnote/security/client-ip";
 import { NextResponse, type NextRequest } from "next/server";
+import { secureCookies } from "@cnote/core/transport";
 
 const NO_STORE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } as const;
 const MAX_BODY_BYTES = 2048;
@@ -88,7 +89,7 @@ export function createConsentPost(opts: ConsentRouteOptions): (req: NextRequest)
     for (const category of OPTIONAL_CATEGORIES) {
       if (input[category] !== false) continue;
       for (const c of serverClearable(opts.registry, category)) {
-        res.cookies.set(c.name, "", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0, expires: new Date(0) });
+        res.cookies.set(c.name, "", { httpOnly: true, sameSite: "lax", secure: secureCookies(), path: "/", maxAge: 0, expires: new Date(0) });
       }
     }
     return res;

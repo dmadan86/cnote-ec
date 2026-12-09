@@ -18,6 +18,7 @@ import { decryptField, encryptField } from "@cnote/security";
 import { cookies } from "next/headers";
 import { safeNext, setAuthCookies } from "./cookies";
 import { appRealm } from "./realm";
+import { secureCookies } from "@cnote/core/transport";
 
 export const MFA_PATH = "/mfa";
 const PENDING_TTL_SECONDS = 5 * 60;
@@ -34,12 +35,13 @@ interface Pending {
 
 const key = (id: string) => `mfa:pending:${id}`;
 const ctxOf = (id: string) => `mfa.pending:${id}`;
-const secure = () => process.env.NODE_ENV === "production";
+const secure = () => secureCookies();
+const isProduction = () => process.env.NODE_ENV === "production";
 
 export const mfaPendingCookieName = () => `${secure() ? "__Host-" : ""}cnote_${appRealm()}_mfa`;
 
 /** Development escape hatch only: never honoured in production. */
-const adminMfaOptional = () => !secure() && process.env.MFA_ADMIN_OPTIONAL === "1";
+const adminMfaOptional = () => !isProduction() && process.env.MFA_ADMIN_OPTIONAL === "1";
 
 export async function mfaRequirement(personId: string): Promise<MfaMode | null> {
   const pk = await passkeyPolicy(appRealm(), personId);

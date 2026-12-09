@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isLocale, localizePath } from "@/i18n/config";
 import { AD_CLICK_COOKIE, VISITOR_COOKIE } from "@/features/ads/slots";
 import { requireConsent } from "@/features/consent/server";
+import { secureCookies } from "@cnote/core/transport";
 
 // Sponsored click redirect (ADR-024): verifies the signed single-use token, records the click (valid / pending / invalid,
 // charged only when valid), then 302s to the product. Never cached, never indexed, and it always redirects, even on failure.
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ token: stri
     console.error("[web] ad click failed:", err instanceof Error ? err.message : err);
   }
   const res = NextResponse.redirect(new URL(target, req.nextUrl.origin), { status: 302, headers: HEADERS });
-  const cookie = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/" };
+  const cookie = { httpOnly: true, sameSite: "lax" as const, secure: secureCookies(), path: "/" };
   if (marketing && !existing) res.cookies.set(VISITOR_COOKIE, visitorId, { ...cookie, maxAge: 60 * 60 * 24 * 30 });
   // short-lived attribution cookie: the enquiry flow may pass it to ads.attributeEnquiry (7-day window)
   if (marketing && clickId) res.cookies.set(AD_CLICK_COOKIE, clickId, { ...cookie, maxAge: 60 * 60 * 24 * 7 });

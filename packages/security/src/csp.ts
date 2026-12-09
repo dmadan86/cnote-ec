@@ -9,6 +9,7 @@
 //  - hash mode (no nonce, `scriptHashes` given): script-src 'self' 'sha256-…'. NO 'unsafe-inline'. Only correct for a page whose
 //    complete set of inline scripts is known, i.e. the hashes were computed from that page's final HTML (scripts/csp-hashes.ts).
 //    Browsers ignore 'unsafe-inline' as soon as a hash is present, so a hash list that misses one inline script blocks it.
+import { isHttpLoopback } from "@cnote/core/transport";
 
 export type SecurityApp = "web" | "seller" | "admin" | "studio" | "api";
 
@@ -94,16 +95,6 @@ const uniq = (xs: (string | null | undefined | false)[]) => [...new Set(xs.filte
 function assertSource(s: string): string {
   if (/[;,\s\r\n]/.test(s)) throw new Error(`Invalid CSP source expression: ${JSON.stringify(s)}`);
   return s;
-}
-
-function isHttpLoopback(url: string | undefined): boolean {
-  if (!url) return false;
-  try {
-    const u = new URL(url);
-    return u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "[::1]");
-  } catch {
-    return false;
-  }
 }
 
 export function buildCsp(opts: CspOptions): string {

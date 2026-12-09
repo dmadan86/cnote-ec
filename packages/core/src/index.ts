@@ -5,3 +5,4 @@ export * from "./errors";
 export * from "./worker";
 export * from "./queue";
 export * from "./personal-export";
+export * from "./transport";

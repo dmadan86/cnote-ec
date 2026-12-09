@@ -1,11 +1,12 @@
 "use server";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, isLocale, toLocale } from "@/i18n/config";
+import { secureCookies } from "@cnote/core/transport";
 
 /** Sets the `cnote_locale` cookie (readable by the client too: the switcher and localised pages also write it). */
 export async function writeLocaleCookie(locale: string): Promise<void> {
   if (!isLocale(locale)) return;
-  (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: LOCALE_COOKIE_MAX_AGE, sameSite: "lax", httpOnly: false, secure: process.env.NODE_ENV === "production" });
+  (await cookies()).set(LOCALE_COOKIE, locale, { path: "/", maxAge: LOCALE_COOKIE_MAX_AGE, sameSite: "lax", httpOnly: false, secure: secureCookies() });
 }
 
 /**
