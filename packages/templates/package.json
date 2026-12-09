@@ -17,7 +17,7 @@
     "juice": "^12.2.0",
     "mustache": "^4.2.0",
     "sanitize-html": "^2.18.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/mustache": "^4.2.6",

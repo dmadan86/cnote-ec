@@ -15,6 +15,6 @@
     "@cnote/identity": "workspace:*",
     "@cnote/search": "workspace:*",
     "@cnote/wishlist": "workspace:*",
-    "zod": "^4.1.0"
+    "zod": "^4.6.6"
   }
 }

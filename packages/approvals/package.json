@@ -12,6 +12,6 @@
     "@cnote/core": "workspace:*",
     "@cnote/db": "workspace:*",
     "@cnote/identity": "workspace:*",
-    "zod": "^4.1.0"
+    "zod": "^4.6.6"
   }
 }
