@@ -10,6 +10,20 @@ x-app-env: &app-env
   REDIS_URL: redis://:${REDIS_PASSWORD:-cnote-dev-redis}@redis:6379
   AI_PROVIDER: heuristic
   JWT_SECRET: dev-only-insecure-jwt-secret-change-me-please-0123456789
+  # The images run NODE_ENV=production, so startup validation (packages/security/src/secrets.ts) applies. Realm secrets must be
+  # distinct and free of placeholder words; these fixed values are for this local stack only.
+  JWT_SECRET_WEB: 6e1a7e6a0600bdb34819ab1078485ccdaa63f06efe9c803ace5ba8d41877eb60
+  JWT_SECRET_SELLER: 3a4a6c85ecf45046c6b5e0ac3284549e02c854c216a8d6a4686160f754af6ef0
+  JWT_SECRET_ADMIN: 5b07d3343360f4424102f0aaf82d0697adf8d3af6f4583c6888674c9a028b35f
+  FIELD_ENCRYPTION_KEYS: local:JVB9IXZztxJyximV4dyIs/2ykSuNPIKDNMufSEpvWT4=
+  BLIND_INDEX_KEY: kEzBDqceBC4pW7dbmZ9Hpp30PcpSNwuMSaSPuGfiOq8=
+  # Local-stack waivers for production checks (plain Postgres/Redis, no Turnstile, ClamAV or legal-entity config, OTP echo for dev).
+  DB_TLS_OPTIONAL: "1"
+  REDIS_TLS_OPTIONAL: "1"
+  HUMAN_VERIFIER: "off"
+  ALLOW_OTP_ECHO_IN_PRODUCTION: "1"
+  ATTACHMENT_SCAN_WAIVER: "1"
+  LEGAL_ENTITY_STRICT: "false"
   OTP_DEV_ECHO: "true"
   APP_URL: http://localhost:3000
   ADMIN_APP_URL: http://localhost:3001
