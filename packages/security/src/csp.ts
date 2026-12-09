@@ -96,6 +96,16 @@ function assertSource(s: string): string {
   return s;
 }
 
+function isHttpLoopback(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1" || u.hostname === "[::1]");
+  } catch {
+    return false;
+  }
+}
+
 export function buildCsp(opts: CspOptions): string {
   const env = opts.env ?? process.env;
   const { app, nonce } = opts;
@@ -147,7 +157,10 @@ export function buildCsp(opts: CspOptions): string {
     // Next 16 + Tailwind + React style props need inline styles; script execution is the XSS-critical directive.
     d["style-src"] = uniq(["'self'", "'unsafe-inline'", ...(allow.styles ?? [])]);
   }
-  if (prod) d["upgrade-insecure-requests"] = [];
+  // Production builds served on plain-http loopback (the e2e suite) must not upgrade: WebKit applies the upgrade to
+  // http://localhost (Chromium exempts it), so CSS and JS would be fetched over https and fail. A real deployment never
+  // has an http loopback APP_URL, and an unset APP_URL keeps the upgrade.
+  if (prod && !isHttpLoopback(env.APP_URL)) d["upgrade-insecure-requests"] = [];
   const reportUri = opts.reportUri === undefined ? CSP_REPORT_PATH : opts.reportUri;
   if (reportUri) {
     d["report-uri"] = [assertSource(reportUri)];
