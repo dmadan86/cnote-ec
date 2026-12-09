@@ -30,7 +30,9 @@ export function maskEmailsInText(s: string): string {
   let out = "";
   let last = 0;
   let runStart = -1; // start of the current run of local-part characters, -1 when not in one
-  for (let i = 0; i < s.length; i++) {
+  // a while loop, not a for loop: a matched address moves the cursor past its domain (Sonar S2310)
+  let i = -1;
+  while (++i < s.length) {
     const c = s[i]!;
     if (c === "@" && runStart >= 0) {
       DOMAIN_AT.lastIndex = i;

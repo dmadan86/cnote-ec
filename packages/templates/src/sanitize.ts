@@ -214,16 +214,25 @@ export function cleanEmailHtml(html: string, what = "Content"): string {
 }
 
 /**
- * Removes every `<...>` tag, repeating until nothing changes so that removing one tag can never splice together a new
- * one (CodeQL js/incomplete-multi-character-sanitization).
+ * Removes every `<...>` tag (a "<" up to the next ">"), with the result of repeating /<[^>]*>/g until nothing changes,
+ * so removing one tag can never splice together a new one (CodeQL js/incomplete-multi-character-sanitization). One
+ * pass is already that fixed point: a "<" with no later ">" means no later tag exists at all, so whatever "<" is left
+ * has no ">" after it. Linear, unlike the regex, which rescanned to the end from every unclosed "<" (Sonar S8786).
  */
-function stripTags(s: string): string {
-  let prev: string;
-  do {
-    prev = s;
-    s = s.replace(/<[^>]*>/g, "");
-  } while (s !== prev);
-  return s;
+/** @internal exported for tests; not part of the package entry. */
+export function stripTags(s: string): string {
+  const parts: string[] = [];
+  let last = 0;
+  for (;;) {
+    const lt = s.indexOf("<", last);
+    if (lt < 0) break;
+    const gt = s.indexOf(">", lt + 1);
+    if (gt < 0) break;
+    parts.push(s.slice(last, lt));
+    last = gt + 1;
+  }
+  parts.push(s.slice(last));
+  return parts.join("");
 }
 
 const BLOCK_CLOSERS: Record<string, RegExp> = { style: /<\/style>/gi, script: /<\/script>/gi, head: /<\/head>/gi, title: /<\/title>/gi };

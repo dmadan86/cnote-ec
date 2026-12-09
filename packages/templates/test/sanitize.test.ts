@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderMustache } from "../src/assemble";
-import { cleanEmailHtml, cleanPlainText, htmlToText, neutralizeMustache, removeHiddenSpans, sanitizeEmailHtml } from "../src/sanitize";
+import { cleanEmailHtml, cleanPlainText, htmlToText, neutralizeMustache, removeHiddenSpans, sanitizeEmailHtml, stripTags } from "../src/sanitize";
 
 describe("mustache safety", () => {
   it("escapes {{var}} for HTML", () => {
@@ -141,6 +141,26 @@ describe("linear-time scanners (CodeQL js/polynomial-redos, js/incomplete-multi-
     removeHiddenSpans("<span display:none>".repeat(30_000));
     removeHiddenSpans("<span>x".repeat(30_000));
     htmlToText("<span".repeat(20_000) + ">");
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("stripTags gives the fixed point of repeated /<[^>]*>/g removal in one linear pass", () => {
+    const legacy = (input: string) => {
+      let s = input;
+      let prev: string;
+      do {
+        prev = s;
+        s = s.replace(/<[^>]*>/g, "");
+      } while (s !== prev);
+      return s;
+    };
+    for (let seed = 1; seed <= 4000; seed++) {
+      const s = pick(["<", ">", "a", "b", "/", " ", "<script>", "</"], 1 + (seed % 20), seed);
+      expect(stripTags(s), JSON.stringify(s)).toBe(legacy(s));
+    }
+    const t0 = performance.now();
+    stripTags("<".repeat(100_000));
+    stripTags("<a".repeat(50_000) + ">");
     expect(performance.now() - t0).toBeLessThan(1000);
   });
 

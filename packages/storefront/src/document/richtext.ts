@@ -81,7 +81,9 @@ function* inlineTokens(src: string): Generator<InlineToken & { start: number }> 
     const j = nextStop(open + 1);
     return j > open + 1 && src[j] === ")" ? j : -1;
   };
-  for (let i = 0; i < src.length; i++) {
+  // a while loop, not a for loop: a matched token moves the cursor past its end (Sonar S2310)
+  let i = -1;
+  while (++i < src.length) {
     const c = src[i];
     if (c === "*") {
       if (src[i + 1] === "*") {
