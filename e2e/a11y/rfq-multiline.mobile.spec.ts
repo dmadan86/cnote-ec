@@ -1,5 +1,6 @@
 /** Multi-line RFQ on a phone (412x915): lines are stacked cards with 44px controls, the matrix becomes one card per line, no sideways page scroll. */
 import { expect, test } from "../support/fixtures";
+import { overflowingElements } from "../support/a11y-extra";
 import { expectNoBlockingViolations, settle } from "../support/a11y";
 import { signUpBuyer } from "../support/auth";
 import { seedLineQuotes } from "../support/rfq-lines-db";
@@ -25,7 +26,7 @@ test("lines are stacked cards and the matrix is one card per line (axe, 44px tar
   for (const name of ["Move line 2 up", "Move line 2 down", "Remove line 2"]) {
     expect((await page.getByRole("button", { name }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await overflowingElements(page), "no sideways page scroll").toEqual([]);
   await expectNoBlockingViolations(page, info);
 
   await page.getByRole("button", { name: "Post requirement" }).click();
@@ -42,6 +43,6 @@ test("lines are stacked cards and the matrix is one card per line (axe, 44px tar
   const radio = matrix.getByRole("radio", { name: /^Award line 1 \(Bolt\)/ }).first();
   await radio.check();
   expect((await matrix.locator("label:visible", { has: page.getByRole("radio", { name: /^Award line 1 \(Bolt\)/ }) }).first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await overflowingElements(page), "no sideways page scroll").toEqual([]);
   await expectNoBlockingViolations(page, info);
 });

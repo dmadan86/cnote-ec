@@ -1,5 +1,6 @@
 /** Quote comparison on a phone (412x915): stacked, swipeable cards instead of the table; 44px targets; no sideways page scroll. */
 import { expect, test } from "../support/fixtures";
+import { overflowingElements } from "../support/a11y-extra";
 import { expectNoBlockingViolations, settle } from "../support/a11y";
 import { signUpBuyer } from "../support/auth";
 import { seedQuotes } from "../support/rfq-db";
@@ -37,6 +38,6 @@ test("quotes show as swipeable cards, with 44px actions, and pass axe", async ({
     await el.scrollIntoViewIfNeeded();
     expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await overflowingElements(page), "no sideways page scroll").toEqual([]);
   await expectNoBlockingViolations(page, info);
 });

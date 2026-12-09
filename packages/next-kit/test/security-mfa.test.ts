@@ -72,6 +72,7 @@ describe("enforceMfaEnrolled", () => {
     vi.stubEnv("MFA_ADMIN_OPTIONAL", "1");
     expect(await enforceMfaEnrolled(req("/dash", jwt({ sub: s })), opts)).toBeNull();
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://app.test"); // CI sets an http loopback APP_URL, which keeps cookies non-Secure (core/transport)
     vi.stubEnv("CNOTE_AUTH_REALM", "admin");
     const access = jwt({ sub: s });
     const r = new NextRequest("https://admin.test/dash", { headers: { cookie: `__Host-cnote_admin_at=${access}` } });

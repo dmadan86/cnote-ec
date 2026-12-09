@@ -58,6 +58,7 @@ describe("mfaRequirement", () => {
     vi.stubEnv("MFA_ADMIN_OPTIONAL", "1");
     expect(await mfaRequirement("p")).toBeNull();
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://app.test"); // CI sets an http loopback APP_URL, which keeps cookies non-Secure (core/transport)
     expect(await mfaRequirement("p")).toBe("enroll");
   });
 });
@@ -79,6 +80,7 @@ describe("beginMfaChallenge", () => {
   });
   it("production cookie is __Host- and secure; next sanitised", async () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://app.test"); // CI sets an http loopback APP_URL, which keeps cookies non-Secure (core/transport)
     expect(mfaPendingCookieName()).toBe("__Host-cnote_admin_mfa");
     const { r } = await begin(tokens(), "//evil.com");
     expect(r!.cookie.secure).toBe(true);
