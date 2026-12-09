@@ -95,6 +95,7 @@ describe("realm constants", () => {
   });
   it("defaults secure from NODE_ENV", () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://app.test"); // CI sets an http loopback APP_URL, which keeps cookies non-Secure (core/transport)
     expect(cookieNames("web").access).toMatch(/^__Host-/);
     vi.stubEnv("NODE_ENV", "test");
     expect(cookieNames("web").access).not.toMatch(/^__Host-/);

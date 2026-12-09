@@ -17,6 +17,17 @@ describe("buildCsp", () => {
     expect(csp).not.toContain("clarity");
   });
 
+  it("production keeps upgrade-insecure-requests unless APP_URL is plain-http loopback (e2e)", () => {
+    const has = (APP_URL?: string) => buildCsp({ app: "web", env: { ...prod, APP_URL } }).includes("upgrade-insecure-requests");
+    expect(has(undefined)).toBe(true);
+    expect(has("https://example.in")).toBe(true);
+    expect(has("https://localhost:3000")).toBe(true);
+    expect(has("http://example.in")).toBe(true);
+    expect(has("not a url")).toBe(true);
+    expect(has("http://localhost:3000")).toBe(false);
+    expect(has("http://127.0.0.1:3000")).toBe(false);
+  });
+
   it("static mode swaps the nonce for unsafe-inline scripts", () => {
     const csp = buildCsp({ app: "web", env: prod });
     expect(dir(csp, "script-src")).toBe("script-src 'self' 'unsafe-inline'");

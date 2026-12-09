@@ -70,6 +70,7 @@ describe("google start", () => {
   });
   it("Secure in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://app.test"); // CI sets an http loopback APP_URL, which keeps cookies non-Secure (core/transport)
     h.googleAuthorizationUrl.mockResolvedValue({ url: "https://g", state: "S", codeVerifier: "V", nonce: "N" });
     expect(setCookie(await call("google", "GET"))).toMatch(/Secure/i);
   });

@@ -50,6 +50,7 @@ describe("cookies per realm", () => {
     expect(accessCookie(tokens()).name.startsWith("__Host-")).toBe(false);
     expect(accessCookie(tokens()).secure).toBe(false);
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("APP_URL", "https://app.test"); // CI sets an http loopback APP_URL, which keeps cookies non-Secure (core/transport)
     const a = accessCookie(tokens());
     expect(a.name).toBe("__Host-cnote_web_at");
     expect(a.secure).toBe(true);

@@ -6,6 +6,7 @@ import { isPublic, loadListing } from "@/features/search/data";
 import { moqText } from "@/features/search/format";
 import { VISITOR_COOKIE } from "@/features/ads/slots";
 import { requireConsent } from "@/features/consent/server";
+import { secureCookies } from "@cnote/core/transport";
 
 // Per-request and never cached: an ad decision is personal to the request (frequency cap, budget) and its click token expires.
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export async function GET(req: NextRequest) {
       },
       { headers: noStore },
     );
-    if (marketing && !existing) res.cookies.set(VISITOR_COOKIE, visitorId, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30, path: "/" });
+    if (marketing && !existing) res.cookies.set(VISITOR_COOKIE, visitorId, { httpOnly: true, sameSite: "lax", secure: secureCookies(), maxAge: 60 * 60 * 24 * 30, path: "/" });
     return res;
   } catch (err) {
     console.error("[web] /api/ads/similar failed:", err instanceof Error ? err.message : err);

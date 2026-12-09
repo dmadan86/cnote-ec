@@ -8,6 +8,7 @@ import { clearAuthCookies, oauthCookieName, safeNext, setAuthCookies } from "./c
 import { beginMfaChallenge } from "./mfa-flow";
 import { appRealm, realmAuth, realmCookies } from "./realm";
 import { clientIp } from "@cnote/security/client-ip";
+import { secureCookies } from "@cnote/core/transport";
 
 const ctxOf = (req: NextRequest) => ({
   ip: clientIp(req.headers),
@@ -69,7 +70,7 @@ async function googleStart(req: NextRequest) {
     value: JSON.stringify({ state, codeVerifier, nonce, next }),
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookies(),
     path: "/api/auth",
     maxAge: 10 * 60,
   });

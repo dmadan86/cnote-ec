@@ -8,7 +8,7 @@ test("sticky bar shows while the in-page buttons are off screen, reserves space 
   await settle(page);
   const bar = page.getByRole("region", { name: "Quick actions" });
   await page.getByTestId("pdp-slabs").scrollIntoViewIfNeeded();
-  await page.mouse.wheel(0, 900);
+  await page.evaluate(() => window.scrollBy(0, 900)); // mouse.wheel is unsupported on mobile WebKit
   await expect(bar).toBeVisible();
   await expect(bar.getByRole("button", { name: "Get best price" })).toBeVisible();
   await expect(bar.getByRole("button", { name: "Request quote" })).toBeVisible();
@@ -32,7 +32,7 @@ test.describe("with the cookie banner", () => {
     await page.goto(await firstProductHref(page, "en", "Custom Packaging Boxes"));
     await settle(page);
     await page.getByTestId("pdp-slabs").scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 900);
+    await page.evaluate(() => window.scrollBy(0, 900)); // mouse.wheel is unsupported on mobile WebKit
     const bar = page.getByRole("region", { name: "Quick actions" });
     const banner = page.getByRole("region", { name: "Cookie notice" });
     await expect(bar).toBeVisible();

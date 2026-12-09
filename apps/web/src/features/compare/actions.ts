@@ -6,11 +6,12 @@ import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { getRequestLocale } from "@/lib/request-locale";
 import { isPublicListing } from "./state";
+import { secureCookies } from "@cnote/core/transport";
 
 async function writeTray(ids: string[]) {
   const jar = await cookies();
   if (!ids.length) jar.delete(COMPARE_COOKIE);
-  else jar.set(COMPARE_COOKIE, serializeCompareIds(ids), { path: "/", maxAge: COMPARE_COOKIE_MAX_AGE, sameSite: "lax", httpOnly: false, secure: process.env.NODE_ENV === "production" });
+  else jar.set(COMPARE_COOKIE, serializeCompareIds(ids), { path: "/", maxAge: COMPARE_COOKIE_MAX_AGE, sameSite: "lax", httpOnly: false, secure: secureCookies() });
 }
 
 async function readTray() {

@@ -9,6 +9,7 @@
 //  - hash mode (no nonce, `scriptHashes` given): script-src 'self' 'sha256-…'. NO 'unsafe-inline'. Only correct for a page whose
 //    complete set of inline scripts is known, i.e. the hashes were computed from that page's final HTML (scripts/csp-hashes.ts).
 //    Browsers ignore 'unsafe-inline' as soon as a hash is present, so a hash list that misses one inline script blocks it.
+import { isHttpLoopback } from "@cnote/core/transport";
 
 export type SecurityApp = "web" | "seller" | "admin" | "studio" | "api";
 
@@ -147,7 +148,10 @@ export function buildCsp(opts: CspOptions): string {
     // Next 16 + Tailwind + React style props need inline styles; script execution is the XSS-critical directive.
     d["style-src"] = uniq(["'self'", "'unsafe-inline'", ...(allow.styles ?? [])]);
   }
-  if (prod) d["upgrade-insecure-requests"] = [];
+  // Production builds served on plain-http loopback (the e2e suite) must not upgrade: WebKit applies the upgrade to
+  // http://localhost (Chromium exempts it), so CSS and JS would be fetched over https and fail. A real deployment never
+  // has an http loopback APP_URL, and an unset APP_URL keeps the upgrade.
+  if (prod && !isHttpLoopback(env.APP_URL)) d["upgrade-insecure-requests"] = [];
   const reportUri = opts.reportUri === undefined ? CSP_REPORT_PATH : opts.reportUri;
   if (reportUri) {
     d["report-uri"] = [assertSource(reportUri)];

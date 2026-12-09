@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { isLocale, LOCALE_COOKIE } from "./config";
+import { secureCookies } from "@cnote/core/transport";
 
 const YEAR = 60 * 60 * 24 * 365;
 
@@ -13,6 +14,6 @@ const YEAR = 60 * 60 * 24 * 365;
 export async function setLocaleAction(fd: FormData): Promise<void> {
   const v = fd.get("locale");
   if (!isLocale(v)) return;
-  (await cookies()).set(LOCALE_COOKIE, v, { path: "/", maxAge: YEAR, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
+  (await cookies()).set(LOCALE_COOKIE, v, { path: "/", maxAge: YEAR, sameSite: "lax", httpOnly: true, secure: secureCookies() });
   revalidatePath("/", "layout");
 }

@@ -1,3 +1,4 @@
+import { secureCookies } from "@cnote/core/transport";
 /**
  * Session realms: each app is an isolated auth domain (separate signing key, JWT audience, cookies,
  * refresh sessions and lifetimes). A token minted for one realm is rejected by every other.
@@ -27,7 +28,7 @@ export function isRealm(v: unknown): v is Realm {
 }
 
 /** Cookie names per realm. `__Host-` in production pins cookies to the exact host (no Domain, Secure, Path=/). */
-export function cookieNames(realm: Realm, secure = process.env.NODE_ENV === "production") {
+export function cookieNames(realm: Realm, secure = secureCookies()) {
   const p = secure ? "__Host-" : "";
   return { access: `${p}cnote_${realm}_at`, refresh: `${p}cnote_${realm}_rt` };
 }

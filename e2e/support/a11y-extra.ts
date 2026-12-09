@@ -91,3 +91,31 @@ export async function expectSubmitRejected(page: Page): Promise<void> {
     .poll(() => page.evaluate(() => { const el = document.activeElement as HTMLInputElement | null; return !!el && el.matches(":invalid") && !!el.validationMessage; }))
     .toBe(true);
 }
+
+/**
+ * Elements that stick out past the right edge of the viewport (causing sideways page scroll), innermost first, as
+ * `tag.class "text" right=Npx`. Empty when the page fits. Use as `expect(await overflowingElements(page)).toEqual([])`
+ * so a failure names the culprit instead of printing `false`.
+ */
+export async function overflowingElements(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= vw) return [];
+    const out: string[] = [];
+    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.right <= vw + 0.5) continue;
+      // content inside a horizontally scrolling or clipping box (tab strips, carousels, icons) does not widen the page
+      let clipped = false;
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        if (getComputedStyle(a).overflowX !== "visible") { clipped = true; break; }
+      }
+      if (clipped) continue;
+      if (Array.from(el.children).some((c) => c.getBoundingClientRect().right > vw + 0.5)) continue; // report the innermost
+      const cls = typeof el.className === "string" ? el.className.trim().split(/\s+/).slice(0, 6).join(".") : "";
+      out.push(`${el.tagName.toLowerCase()}${cls ? "." + cls : ""} "${(el.textContent ?? "").trim().slice(0, 30)}" right=${Math.round(r.right)}px vw=${vw}`);
+      if (out.length >= 8) break;
+    }
+    return out.length ? out : [`scrollWidth ${document.documentElement.scrollWidth} > ${vw} (no single element found)`];
+  });
+}

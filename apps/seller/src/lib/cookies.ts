@@ -2,6 +2,7 @@ import "server-only";
 import type { OptionalCategory } from "@cnote/consent";
 import { cookies } from "next/headers";
 import { requireSellerConsent } from "@/features/consent/server";
+import { secureCookies } from "@cnote/core/transport";
 
 /**
  * Small onboarding-progress cookies. Not security relevant; server state (business, listings) stays the source of truth.
@@ -36,7 +37,7 @@ export async function writeOnb(name: string, value: string): Promise<void> {
   const store = await cookies();
   const category = OPTIONAL[name];
   if (category && !requireSellerConsent(store, category)) return;
-  store.set(name, value, { path: "/", maxAge: YEAR, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
+  store.set(name, value, { path: "/", maxAge: YEAR, sameSite: "lax", httpOnly: true, secure: secureCookies() });
 }
 export async function clearOnb(name: string): Promise<void> {
   (await cookies()).delete(name);

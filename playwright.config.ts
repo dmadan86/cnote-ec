@@ -41,6 +41,8 @@ export default defineConfig({
     { name: "embeds", use: { ...devices["Desktop Chrome"], baseURL: EMBEDS_URL }, testMatch: /storefront-embed\.spec\.ts$/ },
     // Pixel-class viewport (412x915, touch, mobile UA). Only the *.mobile.spec.ts files run here.
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /\.mobile\.spec\.ts$/ },
+    // iOS Safari engine (WebKit, 393x852, touch, iPhone UA): the same *.mobile.spec.ts files, so both mobile platforms are gated.
+    { name: "mobile-ios", use: { ...devices["iPhone 15"] }, testMatch: /\.mobile\.spec\.ts$/ },
   ],
   webServer: [
     {

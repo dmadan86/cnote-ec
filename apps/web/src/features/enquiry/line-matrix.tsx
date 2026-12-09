@@ -101,7 +101,7 @@ export function LineMatrix({ comparison }: { comparison: QuoteComparison }) {
 
         {/* Desktop / tablet */}
         <div className="hidden md:block">
-          <div role="region" aria-label={t("caption")} tabIndex={0} className="overflow-x-auto rounded-lg border border-line focus-visible:outline-2 focus-visible:outline-brand-600">
+          <div role="region" aria-label={t("caption")} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-line focus-visible:outline-2 focus-visible:outline-brand-600">
             <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
               <caption className="sr-only">{t("caption")}</caption>
               <thead className="bg-canvas text-xs text-muted">

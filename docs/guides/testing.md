@@ -52,7 +52,7 @@ e2e/
   setup/                    prepare-db.ts, build.ts, backfill-live.ts
 ```
 
-Projects: `desktop` (Desktop Chrome, all specs except `*.mobile.spec.ts` and `storefront-embed.spec.ts`), `mobile` (Pixel 7, only `*.mobile.spec.ts`) and `embeds` (Desktop Chrome against a second web build, `.next-embeds`, port 3006, with `STOREFRONT_EMBEDS_ENABLED=1`; only `storefront-embed.spec.ts`). Every other spec runs with the flag off, like production.
+Projects: `desktop` (Desktop Chrome, all specs except `*.mobile.spec.ts` and `storefront-embed.spec.ts`), `mobile` (Pixel 7, Android Chrome, only `*.mobile.spec.ts`), `mobile-ios` (iPhone 15, WebKit, the same `*.mobile.spec.ts` files; needs `pnpm exec playwright install webkit` locally) and `embeds` (Desktop Chrome against a second web build, `.next-embeds`, port 3006, with `STOREFRONT_EMBEDS_ENABLED=1`; only `storefront-embed.spec.ts`). Every other spec runs with the flag off, like production.
 
 Every context starts with a valid reject-all `cnote_consent` cookie for the buyer web and a `seller_consent` cookie for the seller app (`e2e/support/fixtures.ts`) so the consent banners do not overlap clicks or axe scans; specs that need the first-visit banner use `test.use({ consent: false })`. If you change either app's `CONSENT_POLICY_VERSION`, the fixtures follow automatically because they import it.
 
