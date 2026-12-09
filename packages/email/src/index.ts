@@ -7,6 +7,7 @@ import { hasConsent, isPersonErased, type Mailer } from "@cnote/identity";
 import { exampleVars, getTemplateDefinition, renderEmail } from "@cnote/templates";
 import { randomUUID } from "node:crypto";
 import { PermanentEmailError, fromAddress, getEmailProvider } from "./providers";
+import { isEmailAddress, stripTrailingPunctuation } from "./text";
 import "./templates";
 
 export { PermanentEmailError, createEmailProvider, getEmailProvider, setEmailProvider, type EmailProvider, type EmailProviderName, type OutgoingEmail } from "./providers";
@@ -44,7 +45,6 @@ export function maskEmail(email: string): string {
   return `${Array.from(email)[0]}***${email.slice(at)}`; // code-point safe: never splits a surrogate pair
 }
 
-const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const isUnique = (e: unknown) => (e as { code?: string })?.code === "P2002";
 
 const isErased = isPersonErased; // identity's public accessor (unknown or erased persons are suppressed)
@@ -58,7 +58,7 @@ export async function sendEmail(input: SendEmailInput): Promise<string | null> {
   const def = getTemplateDefinition(input.template);
   if (!def) throw new DomainError("validation", `Unknown email template "${input.template}"`);
   const email = input.to.email.trim();
-  if (!ADDRESS.test(email) || email.length > 254) throw new DomainError("validation", "Invalid recipient address.");
+  if (email.length > 254 || !isEmailAddress(email)) throw new DomainError("validation", "Invalid recipient address.");
   const personId = input.to.personId ?? null;
 
   let suppressed: string | null = null;
@@ -204,7 +204,7 @@ async function retryOrFail(msg: QueueMessage<EmailJob>, id: string, err: unknown
 export async function sendTestEmail(template: string, toEmail: string, vars: Record<string, unknown>, opts?: { versionId?: string; layoutVersionId?: string }): Promise<{ provider: string; messageId: string }> {
   const def = getTemplateDefinition(template);
   if (!def) throw new DomainError("validation", `Unknown email template "${template}"`);
-  if (!ADDRESS.test(toEmail.trim())) throw new DomainError("validation", "Invalid recipient address.");
+  if (!isEmailAddress(toEmail.trim())) throw new DomainError("validation", "Invalid recipient address.");
   const rendered = await renderEmail(template, { ...exampleVars(def), ...vars }, { versionId: opts?.versionId, layoutVersionId: opts?.layoutVersionId });
   const provider = getEmailProvider();
   const res = await provider.send({ id: randomUUID(), to: toEmail.trim(), from: fromAddress(), subject: `[Test] ${rendered.subject}`, html: rendered.html, text: rendered.text });
@@ -218,7 +218,8 @@ export async function sendTestEmail(template: string, toEmail: string, vars: Rec
 export function createQueuedMailer(): Mailer {
   return {
     async send({ to, subject, text }) {
-      const url = text.match(/https?:\/\/[^\s<>"]+/)?.[0]?.replace(/[.,;:!?)\]]+$/, ""); // drop sentence punctuation stuck to the link
+      const link = text.match(/https?:\/\/[^\s<>"]+/)?.[0];
+      const url = link === undefined ? undefined : stripTrailingPunctuation(link); // drop sentence punctuation stuck to the link
       if (url && /reset/i.test(subject)) {
         await sendEmail({ template: "auth.password_reset", to: { email: to }, vars: { resetUrl: url, expiresInMinutes: "30" } });
       } else {

@@ -4,6 +4,18 @@ import { isOptIn, isOptOut, verifyChallenge, verifySignature, signBody, parseWeb
 import { metaCloudProvider, mockProvider, WhatsAppError } from "../src";
 import { audioMsg, buttonMsg, imageMsg, listMsg, statusMsg, stickerMsg, textMsg } from "./fixtures";
 
+describe("parseLocation edge trimming (CodeQL js/polynomial-redos)", () => {
+  it("trims spaces, dots and dashes from the city", () => {
+    expect(parseLocation(" - Ludhiana. 141003")).toEqual({ city: "Ludhiana", pincode: "141003" });
+    expect(parseLocation("...141003---")).toEqual({ city: null, pincode: "141003" });
+  });
+  it("stays fast on long whitespace runs", () => {
+    const t0 = performance.now();
+    parseLocation(`141003${"\t".repeat(100_000)}x`);
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});
+
 describe("signature", () => {
   const secret = "s3cret";
   const body = JSON.stringify(textMsg("919876500001", "wamid.1", "hi"));
