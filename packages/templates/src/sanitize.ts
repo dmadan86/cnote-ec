@@ -12,11 +12,48 @@ const NAME = /^[A-Za-z_][\w]*(\.[A-Za-z_][\w]*)*$/;
 // Logic-less means data only: never resolve Object.prototype members ({{constructor}}, {{__proto__}}, {{toString}}, ...).
 const PROTO_KEYS = new Set(Object.getOwnPropertyNames(Object.prototype));
 const isName = (n: string) => NAME.test(n) && !n.split(".").some((seg) => PROTO_KEYS.has(seg));
-const TAG = /\{\{\{([\s\S]*?)\}\}\}|\{\{([\s\S]*?)\}\}/g;
+/**
+ * Replaces every Mustache tag, with the same leftmost-match semantics as /\{\{\{([\s\S]*?)\}\}\}|\{\{([\s\S]*?)\}\}/g.
+ * That regex was quadratic on unclosed "{{" runs (CodeQL js/polynomial-redos); this scanner is linear because once a
+ * closing delimiter is known to be absent from some position on, it is never searched for again.
+ */
+function replaceMustacheTags(src: string, fn: (triple: string | undefined, dbl: string | undefined) => string): string {
+  // Collected as segments and joined once: the output is assembled from slices of `src` and from `fn`, never from
+  // string concatenation with the input, so no input text is spliced into template syntax (CodeQL js/unsafe-code-construction).
+  const parts: string[] = [];
+  let last = 0;
+  let from = 0;
+  let noTripleClose = false;
+  for (;;) {
+    const open = src.indexOf("{{", from);
+    if (open < 0) break;
+    let triple: string | undefined;
+    let dbl: string | undefined;
+    let end = -1;
+    if (!noTripleClose && src.startsWith("{{{", open)) {
+      const close = src.indexOf("}}}", open + 3);
+      if (close < 0) noTripleClose = true;
+      else {
+        triple = src.slice(open + 3, close);
+        end = close + 3;
+      }
+    }
+    if (end < 0) {
+      const close = src.indexOf("}}", open + 2);
+      if (close < 0) break; // no "}}" anywhere after this point, so no later tag can match either
+      dbl = src.slice(open + 2, close);
+      end = close + 2;
+    }
+    parts.push(src.slice(last, open), fn(triple, dbl));
+    last = from = end;
+  }
+  parts.push(src.slice(last));
+  return parts.join("");
+}
 
 /** Rewrites `{{{x}}}` and `{{&x}}` to escaped `{{x}}`; drops partials, delimiter switches and malformed tags. */
 export function neutralizeMustache(src: string): string {
-  return src.replace(TAG, (_m, triple: string | undefined, dbl: string | undefined) => {
+  return replaceMustacheTags(src, (triple, dbl) => {
     if (triple !== undefined) {
       const name = triple.trim().replace(/^&\s*/, "");
       return isName(name) || name === "." ? `{{${name}}}` : "";
@@ -176,9 +213,99 @@ export function cleanEmailHtml(html: string, what = "Content"): string {
   return clean;
 }
 
+/**
+ * Removes every `<...>` tag (a "<" up to the next ">"), with the result of repeating /<[^>]*>/g until nothing changes,
+ * so removing one tag can never splice together a new one (CodeQL js/incomplete-multi-character-sanitization). One
+ * pass is already that fixed point: a "<" with no later ">" means no later tag exists at all, so whatever "<" is left
+ * has no ">" after it. Linear, unlike the regex, which rescanned to the end from every unclosed "<" (Sonar S8786).
+ */
+/** @internal exported for tests; not part of the package entry. */
+export function stripTags(s: string): string {
+  const parts: string[] = [];
+  let last = 0;
+  for (;;) {
+    const lt = s.indexOf("<", last);
+    if (lt < 0) break;
+    const gt = s.indexOf(">", lt + 1);
+    if (gt < 0) break;
+    parts.push(s.slice(last, lt));
+    last = gt + 1;
+  }
+  parts.push(s.slice(last));
+  return parts.join("");
+}
+
+const BLOCK_CLOSERS: Record<string, RegExp> = { style: /<\/style>/gi, script: /<\/script>/gi, head: /<\/head>/gi, title: /<\/title>/gi };
+/**
+ * Removes `<style|script|head|title ...>...</same>` blocks (case-insensitive, shortest match), like
+ * /<(style|script|head|title)[\s\S]*?<\/\1>/gi but in linear time: that regex was quadratic on many unclosed opening
+ * tags (CodeQL js/polynomial-redos). A tag whose closing tag is absent is never searched for again.
+ */
+function removeBlocks(html: string): string {
+  const opener = /<(style|script|head|title)/gi;
+  const unclosed = new Set<string>();
+  let out = "";
+  let last = 0;
+  for (let m = opener.exec(html); m; m = opener.exec(html)) {
+    const tag = m[1]!.toLowerCase();
+    if (unclosed.has(tag)) continue;
+    const closer = BLOCK_CLOSERS[tag]!;
+    closer.lastIndex = m.index + m[0].length;
+    const c = closer.exec(html);
+    if (!c) {
+      unclosed.add(tag);
+      continue;
+    }
+    out += html.slice(last, m.index);
+    last = c.index + c[0].length;
+    opener.lastIndex = last;
+  }
+  return out + html.slice(last);
+}
+
+const SPAN_OPEN = /<span/gi;
+const SPAN_CLOSE = /<\/span>/gi;
+const HIDDEN = /display:\s*none/gi;
+/**
+ * Removes `<span ...display:none...>...</span>` (case-insensitive, shortest match), with the same leftmost-match result as
+ * /<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi but in linear time: that regex was quadratic on many `<span` or
+ * `display:none` repetitions inside one unterminated tag (CodeQL js/polynomial-redos). Every `<span` start between two
+ * `>` shares the same tag end, so the last `display:none` before that `>` is found once per tag end, and a missing
+ * `>` or `</span>` ends the scan, because no later start could match either.
+ */
+/** @internal exported for tests; not part of the package entry. */
+export function removeHiddenSpans(html: string): string {
+  const parts: string[] = [];
+  let last = 0;
+  let tagEnd = -1; // the `>` closing the tag region scanned last
+  let lastHidden = -1; // start of the last `display:\s*none` match fully inside that region
+  SPAN_OPEN.lastIndex = 0;
+  for (let m = SPAN_OPEN.exec(html); m; m = SPAN_OPEN.exec(html)) {
+    const attrsFrom = m.index + m[0].length;
+    if (attrsFrom > tagEnd) {
+      tagEnd = html.indexOf(">", attrsFrom);
+      if (tagEnd < 0) break;
+      lastHidden = -1;
+      // scan only this tag's text, so each character is looked at in one region at most
+      const attrs = html.slice(attrsFrom, tagEnd);
+      HIDDEN.lastIndex = 0;
+      for (let h = HIDDEN.exec(attrs); h; h = HIDDEN.exec(attrs)) lastHidden = attrsFrom + h.index;
+    }
+    if (lastHidden < attrsFrom) continue;
+    SPAN_CLOSE.lastIndex = tagEnd + 1;
+    const close = SPAN_CLOSE.exec(html);
+    if (!close) break;
+    parts.push(html.slice(last, m.index));
+    last = close.index + close[0].length;
+    SPAN_OPEN.lastIndex = last;
+  }
+  parts.push(html.slice(last));
+  return parts.join("");
+}
+
 /** Plain-text channels (in_app / sms / whatsapp) and subjects: no HTML at all, Mustache neutralised. */
 export function cleanPlainText(text: string, what = "Content", { multiline = true } = {}): string {
-  let t = neutralizeMustache(text).replace(/\r\n?/g, "\n").replace(/<[^>]*>/g, "");
+  let t = stripTags(neutralizeMustache(text).replace(/\r\n?/g, "\n"));
   if (!multiline) t = t.replace(/\s*\n\s*/g, " ");
   t = t.trim();
   assertValidSyntax(t, what);
@@ -187,9 +314,7 @@ export function cleanPlainText(text: string, what = "Content", { multiline = tru
 
 /** Convert email HTML to a readable plain-text alternative. */
 export function htmlToText(html: string): string {
-  let h = html
-    .replace(/<(style|script|head|title)[\s\S]*?<\/\1>/gi, "")
-    .replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "")
+  let h = removeHiddenSpans(removeBlocks(html))
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<hr\s*\/?>/gi, "\n----------\n")
     .replace(/<\/(p|div|h[1-6]|tr|table|blockquote|ul|ol)>/gi, "\n\n")
@@ -197,7 +322,7 @@ export function htmlToText(html: string): string {
     .replace(/<li[^>]*>/gi, "\n- ")
     .replace(/<img[^>]*alt="([^"]*)"[^>]*>/gi, (_m, alt: string) => (alt ? `[${alt}]` : ""))
     .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, text: string) => {
-      const label = text.replace(/<[^>]*>/g, "").trim();
+      const label = stripTags(text).trim();
       const url = href.replace(/&amp;/g, "&");
       return !label || label === url ? url : `${label} (${url})`;
     });

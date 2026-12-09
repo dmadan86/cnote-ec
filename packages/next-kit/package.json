@@ -29,7 +29,7 @@
     "@cnote/ui": "workspace:*",
     "@simplewebauthn/browser": "14.0.0",
     "server-only": "^0.0.1",
-    "zod": "^4.1.0"
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
     "lucide-react": "^1.55.0",

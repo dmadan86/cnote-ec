@@ -20,7 +20,7 @@
     "@cnote/identity": "workspace:*",
     "@cnote/reviews": "workspace:*",
     "@cnote/security": "workspace:*",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
     "react": "^19"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderMustache } from "../src/assemble";
-import { cleanEmailHtml, cleanPlainText, htmlToText, neutralizeMustache, sanitizeEmailHtml } from "../src/sanitize";
+import { cleanEmailHtml, cleanPlainText, htmlToText, neutralizeMustache, removeHiddenSpans, sanitizeEmailHtml, stripTags } from "../src/sanitize";
 
 describe("mustache safety", () => {
   it("escapes {{var}} for HTML", () => {
@@ -83,5 +83,89 @@ describe("htmlToText", () => {
     expect(t).toContain("Hi & welcome");
     expect(t).toContain("here (https://a.com/x?a=1&b=2)");
     expect(t).toContain("- one");
+  });
+});
+
+describe("linear-time scanners (CodeQL js/polynomial-redos, js/incomplete-multi-character-sanitization)", () => {
+  const LEGACY_TAG = /\{\{\{([\s\S]*?)\}\}\}|\{\{([\s\S]*?)\}\}/g;
+  // Tag boundaries as the old regex found them; each tag is then neutralised on its own.
+  const legacyNeutralize = (src: string) => src.replace(LEGACY_TAG, (m) => neutralizeMustache(m));
+  const pick = (alphabet: string[], n: number, seed: number) => {
+    let x = seed;
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      x = (x * 1103515245 + 12345) % 2147483648;
+      out += alphabet[x % alphabet.length];
+    }
+    return out;
+  };
+
+  it("neutralizeMustache finds the same tags as the old regex on random brace soup", () => {
+    for (let seed = 1; seed <= 3000; seed++) {
+      const s = pick(["{", "}", "a", " ", "&", "#", "/", "x.y"], 1 + (seed % 24), seed);
+      expect(neutralizeMustache(s)).toBe(legacyNeutralize(s));
+    }
+  });
+
+  it("neutralizeMustache stays fast on unclosed tag runs", () => {
+    const t0 = performance.now();
+    neutralizeMustache("{{{{{{a".repeat(20_000));
+    neutralizeMustache("{{{a }} ".repeat(20_000));
+    neutralizeMustache("{{".repeat(50_000));
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("htmlToText drops style/script/head/title blocks and stays fast on unclosed openers", () => {
+    expect(htmlToText("<HEAD><title>x</title></head><p>Hi</p><Script>evil()</SCRIPT><style>p{}</style>")).toBe("Hi");
+    expect(htmlToText("<p>a</p><head>unclosed <p>b</p>")).toContain("unclosed");
+    const t0 = performance.now();
+    htmlToText("<head".repeat(20_000));
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("removeHiddenSpans removes the same spans as the old regex on random tag soup", () => {
+    const legacy = (h: string) => h.replace(/<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "");
+    const parts = ["<span", "<SPAN", " style=\"", "display:none", "display: none", "DISPLAY:NONE", "display:", ">", "</span>", "</SPAN>", "x", " ", "\""];
+    for (let seed = 1; seed <= 4000; seed++) {
+      const s = pick(parts, 1 + (seed % 16), seed);
+      expect(removeHiddenSpans(s), JSON.stringify(s)).toBe(legacy(s));
+    }
+  });
+
+  it("htmlToText drops hidden preheader spans, keeps visible ones, and stays fast on repeated span openers", () => {
+    expect(htmlToText('<span style="display:none">preview</span><p>Body <span style="color: red">red</span></p>')).toBe("Body red");
+    expect(htmlToText('<SPAN STYLE="DISPLAY: NONE">a</SPAN><span>b</span>')).toBe("b");
+    const t0 = performance.now();
+    removeHiddenSpans("<span".repeat(30_000));
+    removeHiddenSpans("<span" + "display:none".repeat(30_000));
+    removeHiddenSpans("<span display:none>".repeat(30_000));
+    removeHiddenSpans("<span>x".repeat(30_000));
+    htmlToText("<span".repeat(20_000) + ">");
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("stripTags gives the fixed point of repeated /<[^>]*>/g removal in one linear pass", () => {
+    const legacy = (input: string) => {
+      let s = input;
+      let prev: string;
+      do {
+        prev = s;
+        s = s.replace(/<[^>]*>/g, "");
+      } while (s !== prev);
+      return s;
+    };
+    for (let seed = 1; seed <= 4000; seed++) {
+      const s = pick(["<", ">", "a", "b", "/", " ", "<script>", "</"], 1 + (seed % 20), seed);
+      expect(stripTags(s), JSON.stringify(s)).toBe(legacy(s));
+    }
+    const t0 = performance.now();
+    stripTags("<".repeat(100_000));
+    stripTags("<a".repeat(50_000) + ">");
+    expect(performance.now() - t0).toBeLessThan(1000);
+  });
+
+  it("cleanPlainText and link labels strip tags completely", () => {
+    expect(cleanPlainText("a <scr<script>ipt>alert(1)</script> b")).not.toMatch(/<script/i);
+    expect(htmlToText('<a href="https://x.in">go <b>now</b></a>')).toBe("go now (https://x.in)");
   });
 });

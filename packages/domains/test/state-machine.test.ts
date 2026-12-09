@@ -318,7 +318,7 @@ describe("records + config", () => {
     for (const t of s) expect(t).toMatch(/^cnote-verify=[0-9a-f]{32}$/);
   });
   it("apex ALIAS note when no IPs; apex with IPs includes flattening note", () => {
-    expect(buildExpectedRecords("acme.com", "apex", TOKEN, cfg).note).toMatch(/www\.acme\.com/);
+    expect(buildExpectedRecords("acme.com", "apex", TOKEN, cfg).note).toContain("www.acme.com");
     expect(buildExpectedRecords("acme.com", "apex", TOKEN, domainsConfig({ STOREFRONT_APEX_IPS: "1.1.1.1" } as NodeJS.ProcessEnv)).note).toMatch(/ALIAS/);
   });
   it("config: defaults, unknown provider -> mock, lists trimmed, dedicated HKDF secret", () => {

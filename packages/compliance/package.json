@@ -31,6 +31,6 @@
     "@cnote/storefront": "workspace:*",
     "@cnote/whatsapp": "workspace:*",
     "@cnote/wishlist": "workspace:*",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   }
 }

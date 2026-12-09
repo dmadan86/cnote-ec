@@ -177,7 +177,9 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 
 /** Shows a new secret once, with copy and usage snippets. Render only from the creation response. */
 export function SecretReveal({ secret, name, apiBaseUrl, onDone }: { secret: string; name?: string; apiBaseUrl: string; onDone?: () => void }) {
-  const base = apiBaseUrl.replace(/\/+$/, "");
+  let end = apiBaseUrl.length; // trailing "/" stripped without /\/+$/ (quadratic on long runs of "/")
+  while (end > 0 && apiBaseUrl.charCodeAt(end - 1) === 47) end--;
+  const base = apiBaseUrl.slice(0, end);
   const curl = `curl -H "Authorization: Bearer ${secret}" \\\n  ${base}/v1/me`;
   const mcp = JSON.stringify({ mcpServers: { cnote: { url: `${base}/mcp`, headers: { Authorization: `Bearer ${secret}` } } } }, null, 2);
   return (
