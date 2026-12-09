@@ -51,7 +51,7 @@ export function MandateList({ mandates, t, bcp47 }: { mandates: MandateView[]; t
             <CardBody className="flex flex-col gap-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 className="min-w-0 text-base font-semibold text-ink">
-                  <Link href={`/buyer/agents/mandates/${m.id}`} className="rounded focus-visible:outline-2 focus-visible:outline-brand-600">{m.name}</Link>
+                  <Link href={`/buyer/agents/mandates/${m.id}`} className="inline-flex min-h-6 items-center rounded focus-visible:outline-2 focus-visible:outline-brand-600">{m.name}</Link>
                 </h3>
                 <span className="flex flex-wrap gap-2">
                   <MandateStatusBadge status={m.status} t={t} />
