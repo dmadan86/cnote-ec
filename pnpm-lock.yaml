@@ -240,13 +240,13 @@ importers:
         version: link:../../packages/observability
       '@hono/node-server':
         specifier: ^2.1.4
-        version: 2.1.11(hono@4.13.16)
+        version: 2.1.11(hono@5.0.5)
       '@sentry/node':
         specifier: ^11.6.0
         version: 11.23.0(rollup@4.64.0)
       hono:
-        specifier: ^4.13.16
-        version: 4.13.16
+        specifier: ^5.0.5
+        version: 5.0.5
 
   apps/api:
     dependencies:
@@ -333,10 +333,10 @@ importers:
         version: link:../../packages/wishlist
       '@hono/node-server':
         specifier: ^2.1.4
-        version: 2.1.11(hono@4.13.16)
+        version: 2.1.11(hono@5.0.5)
       '@hono/zod-openapi':
         specifier: ^1.6.3
-        version: 1.6.3(hono@4.13.16)(zod@4.6.6)
+        version: 1.6.3(hono@5.0.5)(zod@4.6.6)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.1
         version: 1.32.2(zod@4.6.6)
@@ -344,8 +344,8 @@ importers:
         specifier: ^11.6.0
         version: 11.23.0(rollup@4.64.0)
       hono:
-        specifier: ^4.13.16
-        version: 4.13.16
+        specifier: ^5.0.5
+        version: 5.0.5
       zod:
         specifier: ^4.6.6
         version: 4.6.6
@@ -372,13 +372,13 @@ importers:
         version: link:../../packages/search
       '@hono/node-server':
         specifier: ^2.1.4
-        version: 2.1.11(hono@4.13.16)
+        version: 2.1.11(hono@5.0.5)
       '@sentry/node':
         specifier: ^11.6.0
         version: 11.23.0(rollup@4.64.0)
       hono:
-        specifier: ^4.13.16
-        version: 4.13.16
+        specifier: ^5.0.5
+        version: 5.0.5
       zod:
         specifier: ^4.6.6
         version: 4.6.6
@@ -3299,8 +3299,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@rolldown/pluginutils@1.1.1':
-    resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
   '@rollup/plugin-commonjs@28.0.1':
     resolution: {integrity: sha512-+tNWdlWKbpB3WgBN7ijjYkq9X5uhjmcvyjEght4NmH5fAU++zfQzAJ6wumLS+dNcvwEZhKx2Z+skY8m7v0wGSA==}
@@ -5477,9 +5477,13 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
-  hono@4.13.16:
-    resolution: {integrity: sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
+
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+    engines: {node: '>=22.12.0'}
 
   htmlparser2@10.1.0:
     resolution: {integrity: sha512-VTZkM9GWRAtEpveh7MSF6SjjrpNVNNVJfFup7xTY3UpFtm67foy9HDVXneLtFVt4pMz5kZtgNcvCniNFb1hlEQ==}
@@ -6425,8 +6429,8 @@ packages:
     resolution: {integrity: sha512-49cGhUbXj8Qenv0iTMxA1cFBzxXoctpC9Ujd77t1WcbJIr6nF/eI7g/8MgxrYldFRuAXvja7xQRwavoW7kgrxQ==}
     engines: {node: ^10 || ^12 || >=14}
 
-  postcss@8.5.34:
-    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+  postcss@8.5.35:
+    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
   postgres-array@2.0.0:
@@ -7840,21 +7844,25 @@ snapshots:
 
   '@hexagon/base64@1.1.28': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.16)':
+  '@hono/node-server@2.1.11(hono@4.13.28)':
     dependencies:
-      hono: 4.13.16
+      hono: 4.13.28
 
-  '@hono/zod-openapi@1.6.3(hono@4.13.16)(zod@4.6.6)':
+  '@hono/node-server@2.1.11(hono@5.0.5)':
+    dependencies:
+      hono: 5.0.5
+
+  '@hono/zod-openapi@1.6.3(hono@5.0.5)(zod@4.6.6)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.6)
-      '@hono/zod-validator': 0.9.1(hono@4.13.16)(zod@4.6.6)
-      hono: 4.13.16
+      '@hono/zod-validator': 0.9.1(hono@5.0.5)(zod@4.6.6)
+      hono: 5.0.5
       openapi3-ts: 4.6.1
       zod: 4.6.6
 
-  '@hono/zod-validator@0.9.1(hono@4.13.16)(zod@4.6.6)':
+  '@hono/zod-validator@0.9.1(hono@5.0.5)(zod@4.6.6)':
     dependencies:
-      hono: 4.13.16
+      hono: 5.0.5
       zod: 4.6.6
 
   '@humanfs/core@0.19.2':
@@ -8006,7 +8014,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.6)':
     dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.16)
+      '@hono/node-server': 2.1.11(hono@4.13.28)
       ajv: 8.20.0
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
@@ -8016,7 +8024,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.2.1
       express-rate-limit: 8.7.0(express@5.2.1)
-      hono: 4.13.16
+      hono: 4.13.28
       jose: 6.2.12
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -8561,7 +8569,7 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.2.19':
     optional: true
 
-  '@rolldown/pluginutils@1.1.1': {}
+  '@rolldown/pluginutils@1.1.2': {}
 
   '@rollup/plugin-commonjs@28.0.1(rollup@4.64.0)':
     dependencies:
@@ -10931,7 +10939,9 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  hono@4.13.16: {}
+  hono@4.13.28: {}
+
+  hono@5.0.5: {}
 
   htmlparser2@10.1.0:
     dependencies:
@@ -11840,7 +11850,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
-  postcss@8.5.34:
+  postcss@8.5.35:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
@@ -12103,7 +12113,7 @@ snapshots:
   rolldown@1.2.19:
     dependencies:
       '@oxc-project/types': 0.156.0
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
     optionalDependencies:
       '@rolldown/binding-android-arm-eabi': 1.2.19
       '@rolldown/binding-android-arm64': 1.2.19
@@ -12709,7 +12719,7 @@ snapshots:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
-      postcss: 8.5.34
+      postcss: 8.5.35
       rolldown: 1.2.19
       tinyglobby: 0.2.17
     optionalDependencies:
